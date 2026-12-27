@@ -139,6 +139,33 @@ function receive(s) {
   vocSync();
   if (fresh) onPhase();
 }
+/* ---------- Animations (le reste est dans anim.css) ---------- */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const WIPES = { deal: "Aux armes !", attack: "À l'attaque !", reply: "Réplique !", vote: "Au vote !" };
+function sweep(name) {
+  const w = $("wipe");
+  w.className = "";
+  if (!WIPES[name] || calm.matches) return;
+  w.dataset.w = name;
+  w.firstElementChild.textContent = WIPES[name];
+  void w.offsetWidth; // relance l'animation
+  w.className = "go";
+}
+function confetti() {
+  if (calm.matches) return;
+  $("confetti").innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="--x:${rnd(100)}%;--c:var(--${["tomato", "cobalt", "paper"][i % 3]});--t:${2.4 + Math.random() * 2}s;--d:${.8 + Math.random() * 1.6}s;--dx:${rnd(160) - 80}px;--r:${rnd(1400) - 700}deg"></i>`).join("");
+  setTimeout(() => { $("confetti").innerHTML = ""; }, 7000);
+}
+// Les persos de l'accueil suivent la souris des yeux.
+$("home").addEventListener("pointermove", e => {
+  if (calm.matches) return;
+  for (const f of document.querySelectorAll("#home .face")) {
+    const r = f.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 120) * 4;
+    f.style.setProperty("--lx", (x / d * k).toFixed(1) + "px");
+    f.style.setProperty("--ly", (y / d * k).toFixed(1) + "px");
+  }
+});
+
 function onPhase() {
   const mine = V.phase === "pick" || V.phase === "attack" ? V.me === V.atk : V.phase === "reply" ? V.me === V.def : V.canVote;
   $("dCards").close();
@@ -147,6 +174,8 @@ function onPhase() {
   if (V.phase === "deal") [0, .08, .16].forEach(t => tone(420, t, .06, "triangle", .1, 260));
   else if (mine) { sfx.turn(); navigator.vibrate?.(80); } else sfx.pop();
   keepAwake();
+  sweep(V.phase);
+  if (V.phase === "end") confetti();
   if (V.phase === "reply") speak(V.l1);
   if (V.phase === "vote") speak(V.l2);
   $("fx").className = "";
@@ -177,7 +206,9 @@ $("avRandom").onclick = () => setLook(randomAv());
 drawAvatar();
 $("heroA").innerHTML = face({ s: 4, c: "#ffd84a", p: 0, c2: "#ffffff", e: 4, m: 0, h: 5, g: 0, x: 4 }, "talk");
 $("heroB").innerHTML = face({ s: 6, c: "#ff9fcb", p: 0, c2: "#ffffff", e: 1, m: 2, h: 3, g: 5, x: 2 });
+if (/^teste? ?2$/i.test(localStorage.taggleName)) localStorage.removeItem("taggleName"); // vieux pseudo d'essai
 $("name").value = localStorage.taggleName || "";
+$("name").addEventListener("input", e => { localStorage.taggleName = e.target.value.trim(); }); // vidé = oublié
 $("code").value = /^#[a-z]{4}$/i.test(location.hash) ? location.hash.slice(1).toUpperCase() : "";
 
 function myName() {

@@ -66,7 +66,7 @@ function endView(s) {
     ${s.mode === "equipes" ? `<div class="versus-score">${[0, 1].map(t => `<p><b>${TEAMS[t]}</b><span class="display">${fmt(teamScore(s.players, t).r)}</span></p>`).join("")}</div>` : ""}
     <div class="podium">${slots.map(([p, h, n]) => `<div class="${p === r[0] ? "first" : ""}">${pic(p, p === r[0] ? "talk" : "")}${esc(p.name)}<div class="block" style="--h:${h}px">${cup ? n : fmt(ratio(p))}</div></div>`).join("")}</div>
     <div class="row"><button class="btn alt" data-do="share">Partager le podium</button>${s.host ? `<button class="btn" data-do="again">Rejouer</button>` : ""}</div>
-    <ul class="titles">${r.map(p => `<li>${pic(p)}<span><b>${esc(s.titles[p.id] || "")}</b>${esc(p.name)}</span></li>`).join("")}</ul>
+    <ul class="titles">${r.map((p, i) => `<li style="--n:${i}">${pic(p)}<span><b>${esc(s.titles[p.id] || "")}</b>${esc(p.name)}</span></li>`).join("")}</ul>
     <table class="scores"><thead><tr><th>Joueur</th><th>Taggles</th><th>Super</th><th>Ratio</th></tr></thead><tbody>${r.map((p, i) => `<tr><td>${i + 1}. ${esc(p.name)}</td><td>${p.got} / ${p.max}</td><td>${p.sup}</td><td><b>${fmt(ratio(p))}</b></td></tr>`).join("")}</tbody></table>
     ${s.best ? `<div><p><b>La réplique de la partie, par ${esc(s.best.by)}</b></p><p>« ${esc(s.best.l1)} »</p><p class="display" style="font-size:1.5rem;margin-top:.5rem;max-width:26ch">« ${esc(s.best.l2)} »</p></div>` : ""}
     ${s.host ? "" : `<p>L'hôte peut relancer une partie.${s.spec ? " Tu pourras alors jouer." : ""}</p>`}`;
