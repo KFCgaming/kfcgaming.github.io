@@ -11,6 +11,8 @@ self.addEventListener("install", e => e.waitUntil((async () => {
   // Les bruitages aussi, sans bloquer l'installation s'il en manque un.
   const sons = ["cloche", "coup", "gong", "badum", "rires", "clown", "toon", "foule", "huees", "bravo", "clap", "ohhh", "ressort", "glisse", "magie", "disparait", "bisou", "tac", "prout1", "prout2", "prout3",
     "boom", "bruh", "cheh", "violon", "homernul", "rate", "chat", "ohnon", "glas", "alerte",
+  "getout", "tousse", "amongus", "bombo", "uwu", "ayyy", "sensibilite", "okay", "batlec", "ouille", "aaugh", "mario", "glisse_chef", "buzzer", "windows", "fortnite",
+  "animewow", "choc", "tir", "peter", "gogole", "dundun", "omg", "cena", "yay", "heehee", "discord", "toctoc", "coucou", "plustard",
     "tg_simple", "tg_cobra", "tg_homer", "tg_aller", "tg_ouvre", "tg_groland", "tg_fermer", "tg_moche", "tg_flanders", "tg_kassos", "tg_rhobalas", "tg_amixem", "tg_vilebrequin", "tg_vilebrequin2", "tg_faaah", "tg_perceval"];
   await Promise.allSettled(sons.map(n => cache.add(`sons/${n}.mp3`)));
   // Facultatif : l'installation ne doit pas échouer si ce site externe est en panne.

@@ -204,8 +204,8 @@ function drawAvatar() { $("avatar").innerHTML = face(av); localStorage.taggleAv 
 function setLook(next) { av = next; drawAvatar(); sfx.pop(); if (V && V.phase === "lobby") send({ t: "look", av }); }
 function openEditor() { editor.open(av, setLook); }
 $("avEdit").onclick = openEditor;
-$("avRandom").onclick = () => { setLook(randomAv()); play("ressort", .3); };
-$("pRandom").addEventListener("click", () => play("ressort", .3));
+$("avRandom").onclick = () => { setLook(randomAv()); play(pickOne(["ressort", "ressort", "uwu"]), .3); };
+$("pRandom").addEventListener("click", () => play(pickOne(["ressort", "ressort", "uwu"]), .3));
 drawAvatar();
 $("heroA").innerHTML = face({ s: 4, c: "#ffd84a", p: 0, c2: "#ffffff", e: 4, m: 0, h: 5, g: 0, x: 4 }, "talk");
 $("heroB").innerHTML = face({ s: 6, c: "#ff9fcb", p: 0, c2: "#ffffff", e: 1, m: 2, h: 3, g: 5, x: 2 });
@@ -289,7 +289,7 @@ function toggleNsfw() {
   if (!nsfwOn && !confirm("NSFW+ affiche des cosmétiques osés sur tous les persos. Confirmes-tu avoir 18 ans ou plus ?")) return;
   nsfwOn = !nsfwOn;
   localStorage.taggleNsfw = nsfwOn ? "1" : "0";
-  if (!nsfwOn) setLook(tame(av)); else play("bisou", .5);
+  if (!nsfwOn) setLook(tame(av)); else play(pickOne(["bisou", "heehee"]), .5);
   drawAvatar(); showNsfw();
   if (V) render();
   if ($("dPerso").open) { editor.av = { ...av }; editor.draw(); }
