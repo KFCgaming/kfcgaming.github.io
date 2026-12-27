@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taggle, le duel de répliques</title>
+  <meta name="description" content="Une réflexion, une réplique, et tout le monde vote. De 3 à 10 joueurs, sans inscription.">
+  <meta name="theme-color" content="#ff5a3c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Appliqué avant l'affichage pour éviter un flash de la mauvaise couleur.
+    (() => {
+      const r = document.documentElement, m = localStorage.taggleMode || "auto";
+      r.dataset.theme = localStorage.taggleTheme || "ring";
+      r.dataset.mode = m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m;
+    })();
+  </script>
+</head>
+<body data-phase="home">
+
+  <main id="home" class="home">
+    <h1 class="logo" aria-label="Taggle"><span>T</span><span>A</span><span>G</span><span>G</span><span>L</span><span>E</span></h1>
+
+    <div class="rival left" aria-hidden="true">
+      <p class="bubble">Ton humour a besoin de sous-titres.</p>
+      <div id="heroA"></div>
+    </div>
+
+    <form id="joinForm" class="panel" autocomplete="off">
+      <p class="lead">Lance une réflexion, encaisse la réplique, et laisse les autres décider qui doit se taire.</p>
+
+      <div class="who">
+        <div id="avatar"></div>
+        <div class="whobtns"><button type="button" class="btn alt" id="avEdit">Personnaliser</button><button type="button" class="chip" id="avRandom">Au hasard</button></div>
+      </div>
+
+      <label for="name">Ton pseudo</label>
+      <input id="name" maxlength="14" required placeholder="Ex. Lucas">
+
+      <button type="button" class="btn big" id="create">Créer un salon</button>
+
+      <div class="join">
+ <div>
+   <label for="code">Code du salon</label>
+   <input id="code" maxlength="4" placeholder="ABCD" class="code">
+        </div>
+        <button class="btn alt" id="join">Rejoindre</button>
+      </div>
+      <button type="button" class="btn" id="bRooms">Parties publiques</button>
+      <p id="homeMsg" class="msg" role="alert"></p>
+      <div class="homefoot"><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><small>Humour cru, à jouer entre adultes.</small></div>
+    </form>
+
+    <div class="rival right" aria-hidden="true">
+      <p class="bubble">Range ça, tu vas te blesser.</p>
+      <div id="heroB"></div>
+    </div>
+  </main>
+
+  <div id="game" class="game" hidden>
+    <header class="bar">
+      <strong class="mini">Taggle</strong>
+      <span id="info" class="info"></span>
+      <nav>
+        <button class="chip" id="bCards" hidden>Mes cartes</button>
+ <button class="chip" id="bRules">Règles</button>
+        <button class="chip" data-theme-open>Couleurs</button>
+        <button class="chip" data-nsfw>NSFW+</button>
+ <button class="chip" id="bSound" aria-pressed="true">Son</button>
+        <button class="chip" id="bVoice" aria-pressed="false">Lecture vocale</button>
+        <button class="chip" id="bEnd" hidden>Terminer</button>
+        <button class="chip" id="bQuit">Quitter</button>
+      </nav>
+    </header>
+    <div id="time" class="time" hidden><i></i><b></b></div>
+    <ul id="rail" class="rail"></ul>
+    <main id="stage" class="stage" aria-live="polite"></main>
+    <section id="hand" class="hand" aria-label="Tes cartes"></section>
+  </div>
+
+  <div id="fx" aria-hidden="true"></div>
+  <div id="toast" role="status"></div>
+
+  <dialog id="dCards"><div class="dhead"><h2>Mes cartes</h2><button class="chip" data-close>Fermer</button></div><div id="allCards" class="hand"></div></dialog>
+
+  <dialog id="dRules">
+    <div class="dhead"><h2>Les règles</h2><button class="chip" data-close>Fermer</button></div>
+    <ol class="rules">
+      <li><b>Les cartes <em>20 s</em></b>Au début de chaque tour, chacun reçoit des cartes Réflexion et Réplique. Chaque carte contient 4 phrases.</li>
+      <li><b>La cible <em>15 s</em></b>Le premier joueur est tiré au sort. Il choisit qui il attaque.</li>
+      <li><b>La réflexion <em>20 s</em></b>Il choisit une phrase de ses cartes Réflexion et la dit à voix haute, avec le ton.</li>
+      <li><b>La réplique <em>20 s</em></b>La cible répond à voix haute avec une de ses cartes Réplique.</li>
+      <li><b>Les Taggles <em>30 s</em></b>Tout le monde vote, sauf celui qui vient de répliquer. Si tous donnent leur Taggle, c'est un Super-Taggle.</li>
+      <li><b>On enchaîne</b>La cible devient l'attaquant. Un tour compte autant de duels que de joueurs.</li>
+    </ol>
+    <p>Le classement suit le ratio : Taggles reçus ÷ Taggles possibles. 1 est un score parfait. Si le temps est écoulé, le jeu choisit au hasard à ta place.</p>
+  </dialog>
+
+  <dialog id="dRooms">
+    <div class="dhead"><h2>Parties publiques</h2><button class="chip" data-close>Fermer</button></div>
+    <p>Tu joueras avec des inconnus et des phrases crues : réservé aux 18 ans et plus.</p>
+    <div id="roomList" class="rooms" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="dPerso">
+    <div class="dhead"><h2>Mon perso</h2><button class="chip" data-close>C'est bon</button></div>
+    <div class="editor">
+      <div class="pside"><div id="pView"></div><button class="btn" id="pRandom">Au hasard</button><button class="chip" data-nsfw>NSFW+</button></div>
+      <div class="pmain"><div id="pTabs" class="ptabs"></div><div id="pGrid"></div></div>
+    </div>
+  </dialog>
+
+  <dialog id="dTheme">
+    <div class="dhead"><h2>Couleurs</h2><button class="chip" data-close>Fermer</button></div>
+    <div id="modes" class="modes" role="group" aria-label="Luminosité"></div>
+    <div id="themes" class="themes" role="group" aria-label="Palette"></div>
+  </dialog>
+
+  <dialog id="dCustom">
+    <div class="dhead"><h2>Vos phrases</h2><button class="chip" data-close>Fermer</button></div>
+    <p>Une phrase par ligne, 140 caractères maximum. Elles se mélangent à celles du jeu.</p>
+    <label for="cA">Réflexions</label><textarea id="cA" rows="5"></textarea>
+    <label for="cB">Répliques</label><textarea id="cB" rows="5"></textarea>
+    <button class="btn" id="saveCustom">Ajouter au jeu</button>
+  </dialog>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="phrases.js"></script>
+  <script src="perso.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
