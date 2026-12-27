@@ -549,6 +549,13 @@ function toggleNsfw() {
 document.querySelectorAll("[data-nsfw]").forEach(b => { b.onclick = toggleNsfw; });
 showNsfw();
 
+/* ---------- Application installable ---------- */
+let installer = null;
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { /* le jeu marche aussi sans */ });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installer = e; $("bInstall").hidden = false; });
+addEventListener("appinstalled", () => { installer = null; $("bInstall").hidden = true; toast("Taggle est installé."); });
+$("bInstall").onclick = () => { if (installer) installer.prompt(); installer = null; $("bInstall").hidden = true; };
+
 /* ---------- Thèmes ---------- */
 // Nom, puis sous-titre facultatif. Les couleurs sont dans style.css.
 const THEMES = { ring: ["Ring"], neon: ["Néon"], miami: ["Miami", "Meghan"], spritz: ["Spritz", "Meghan"] };

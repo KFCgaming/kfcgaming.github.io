@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taggle, le duel de répliques</title>
   <meta name="description" content="Une réflexion, une réplique, et tout le monde vote. De 3 à 10 joueurs, sans inscription.">
-  <meta name="theme-color" content="#ff5a3c">
+  <meta name="theme-color" content="#ff4a3d">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Taggle">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
@@ -51,7 +56,7 @@
       </div>
       <button type="button" class="btn" id="bRooms">Parties publiques</button>
       <p id="homeMsg" class="msg" role="alert"></p>
-      <div class="homefoot"><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><small>Humour cru, à jouer entre adultes.</small></div>
+      <div class="homefoot"><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
     </form>
 
     <div class="rival right" aria-hidden="true">

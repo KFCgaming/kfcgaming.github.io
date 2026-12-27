@@ -1,0 +1,47 @@
+"use strict";
+/* Réseau d'abord : une mise à jour publiée arrive tout de suite. Sans réseau, on sert la copie. */
+const CACHE = "taggle-v1";
+const FILES = ["./", "style.css", "perso.js", "phrases.js", "game.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const PEERJS = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const CDN = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+
+self.addEventListener("install", e => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+  // Facultatif : l'installation ne doit pas échouer si ce site externe est en panne.
+  try { await cache.put(PEERJS, await fetch(PEERJS, { mode: "no-cors" })); } catch { /* sera mis en cache plus tard */ }
+  await self.skipWaiting();
+})()));
+
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  // Le domaine héberge d'autres applis : on ne supprime que nos anciens caches.
+  for (const k of await caches.keys()) if (k.startsWith("taggle-") && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener("fetch", e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET") return;
+  if (CDN.includes(url.hostname)) e.respondWith(cacheFirst(e, req));
+  else if (req.url.startsWith(self.registration.scope)) e.respondWith(networkFirst(e, req));
+});
+
+async function cacheFirst(e, req) {
+  const cache = await caches.open(CACHE), hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === "opaque") e.waitUntil(cache.put(req, res.clone()));
+  return res;
+}
+async function networkFirst(e, req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" }));
+    if (res.ok && !new URL(req.url).search) e.waitUntil(cache.put(req, res.clone()));
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req, { ignoreSearch: true }) || (req.mode === "navigate" && await cache.match("./"));
+    if (hit) return hit;
+    throw err;
+  }
+}
