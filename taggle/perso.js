@@ -154,6 +154,10 @@ function tame(a) {
   return out;
 }
 
+/* Boudeuse et Neutre ne sont qu'un trait : ce trou, invisible sinon, s'ouvre quand le joueur parle au micro. */
+const GAP = '<ellipse class="gap" cx="50" cy="67" rx="12" ry="12" transform="scale(0)"/>';
+for (const m of PARTS.m) if (["Boudeuse", "Neutre"].includes(m[0])) m[1] += GAP;
+
 const TAPE = `<g transform="rotate(-9 50 67)"><rect x="24" y="59" width="52" height="16" rx="3" fill="#fff5e4"/><path d="m38 62 8 10m0-10-8 10m16-10 8 10m0-10-8 10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`;
 
 // Un masque par forme, partagé par tous les personnages : le motif ne déborde jamais.

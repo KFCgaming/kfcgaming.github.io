@@ -111,12 +111,12 @@ function render() {
   } else if (s.phase === "pick") {
     stage = s.me === s.atk
       ? `<h2>Qui va prendre ?</h2><div class="targets">${s.targets.map(find).map(p => `<button class="target" data-do="pick" data-id="${p.id}">${pic(p)}${esc(p.name)}</button>`).join("")}</div>`
-      : `<div style="width:clamp(130px,22vw,230px)">${face(a.av, "talk")}</div><h2>${esc(a.name)} cherche sa cible</h2>`;
+      : `<div data-who="${a.id}" style="width:clamp(130px,22vw,230px)">${face(a.av, "talk")}</div><h2>${esc(a.name)} cherche sa cible</h2>`;
   } else {
     const n = s.players.filter(p => p.vote).length;
     stage = duel(a, d);
     if (s.phase === "attack" && s.me === s.atk) { stage = `<h2>Détruis ${esc(d.name)}</h2><p>Choisis ta phrase, puis dis-la à voix haute, les yeux dans les yeux.</p>`; hand = cards(s.hand, "a", true); }
-    if (s.phase === "reply" && s.me === s.def) { stage = `<p class="bubble" style="font-size:clamp(1.3rem,3vw,2.1rem);line-height:1.2">${esc(s.l1)}</p><div style="width:110px">${face(a.av)}</div><h2>Réponds à ${esc(a.name)}</h2>`; hand = cards(s.hand, "b", true); }
+    if (s.phase === "reply" && s.me === s.def) { stage = `<p class="bubble" style="font-size:clamp(1.3rem,3vw,2.1rem);line-height:1.2">${esc(s.l1)}</p><div data-who="${a.id}" style="width:110px">${face(a.av)}</div><h2>Réponds à ${esc(a.name)}</h2>`; hand = cards(s.hand, "b", true); }
     if (s.phase === "reply" && s.me === s.atk) stage = `<p class="aloud">${s.a1 ? `Dis-la ${esc(s.a1)} !` : "Dis-la à voix haute !"}</p>` + stage;
     if (s.phase === "result") stage += `<h2>${n ? `${plural(n, "Taggle")} pour ${esc(d.name)}` : "Silence dans la salle"}</h2>`;
   }

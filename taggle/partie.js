@@ -114,7 +114,7 @@ function viewFor(p) {
     mics: everyone().filter(x => x.mic).map(pid),
     specs: G.specs.map(x => ({ id: x.id, name: x.name })),
     players: G.players.map(x => ({
-      id: x.id, name: x.name, av: x.av, bot: x.bot, on: x.on, out: x.out, mic: x.mic, team: x.team, got: x.got, max: x.max, sup: x.sup, lvl: x.lvl,
+      id: x.id, name: x.name, av: x.av, bot: x.bot, on: x.on, out: x.out, mic: x.mic && pid(x), team: x.team, got: x.got, max: x.max, sup: x.sup, lvl: x.lvl,
       voted: x.id in G.votes, vote: G.phase === "result" ? !!G.votes[x.id] : null
     }))
   };

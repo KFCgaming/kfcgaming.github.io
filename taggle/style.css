@@ -232,6 +232,11 @@ dialog textarea { margin-bottom: 1rem; resize: vertical; }
 @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
 .face.talk .mouth { animation: talk .28s ease-in-out infinite alternate; transform-origin: 50px 64px; }
 @keyframes talk { from { transform: scaleY(.45); } to { transform: scaleY(1.2); } }
+/* Au vocal, --open (0 à 1) suit le volume du micro : voir vocMouths dans vocal.js */
+.live .face .mouth { animation: none; transform-origin: 50px 65px; transform: scale(calc(.94 + var(--open) * .3), calc(.35 + var(--open) * 1.45)); }
+.live .face .mouth:has(.gap) { transform: none; }
+.live .face .gap { transform-origin: 50px 67px; transform: scale(calc(.5 + var(--open) * .7), var(--open)); }
+.live .face.shut .mouth { transform: scale(calc(1 + var(--open) * .2)); }
 
 /* Palettes : --tomato = attaque, --cobalt = réplique, --sun = vote */
 /* --onb = texte posé sur la couleur de réplique, --logo = titre de l'accueil */

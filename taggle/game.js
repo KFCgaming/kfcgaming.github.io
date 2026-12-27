@@ -125,7 +125,7 @@ function put(id, html) { if (last.get(id) !== html) { last.set(id, html); $(id).
 const homeMsg = t => { $("homeMsg").textContent = t; };
 let toastTimer, seenPhase = "", endsAt = 0, lastTick = 0;
 function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3500); }
-const pic = (p, mood) => `<div class="pic">${face(p.av, mood)}</div>`;
+const pic = (p, mood) => `<div class="pic" data-who="${p.id}">${face(p.av, mood)}</div>`;
 const ratio = p => p.max ? p.got / p.max : 0;
 const fmt = n => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 
