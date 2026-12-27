@@ -7,7 +7,7 @@ const rnd = n => Math.floor(Math.random() * n);
 const pickOne = a => a[rnd(a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-const SECS = { deal: 20, pick: 15, attack: 20, reply: 20, vote: 30, result: 4, super: 5 };
+const SECS = { deal: 80, pick: 60, attack: 80, reply: 80, vote: 120, result: 4, super: 5 };
 const MIN = 3, MAX = 10, PREFIX = "taggle-jeu-";
 const BOTS = ["Gérard", "Monique", "Kévin", "Josiane", "Norbert", "Ginette", "Raoul", "Brenda", "Marcel"];
 
