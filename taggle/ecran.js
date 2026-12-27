@@ -54,7 +54,7 @@ function lobbyView(s) {
     <button class="btn big" data-do="start" ${s.issue ? "disabled" : ""}>${s.issue || "Lancer la partie"}</button>`
     : `<p><b>${GAME_MODES[s.mode]}</b>, rythme ${SPEEDS[s.speed][0].toLowerCase()}${s.mode === "tournoi" ? "" : `, ${plural(s.rounds, "tour")}`}. L'hôte va lancer la partie.</p>`;
   return `<div class="lobby"><p><b>${s.online ? "Code du salon" : "Ouverture du salon en ligne…"}</b></p><div class="bigcode">${s.code}</div>
-    <div class="row"><button class="btn alt" data-do="copy">${location.protocol === "file:" ? "Copier le code" : "Copier l'invitation"}</button><button class="btn" data-do="look">Mon perso</button><button class="btn" data-do="voc">${voc.on ? "Quitter le vocal" : "Rejoindre le vocal"}</button>
+    <div class="row"><button class="btn alt" data-do="copy">${location.protocol === "file:" ? "Copier le code" : "Copier l'invitation"}</button><button class="btn" data-do="rules">Règles du jeu</button><button class="btn" data-do="look">Mon perso</button><button class="btn" data-do="voc">${voc.on ? "Quitter le vocal" : "Rejoindre le vocal"}</button>
     ${s.host ? `<button class="btn" data-do="bot" ${s.players.length >= MAX ? "disabled" : ""}>Ajouter un bot</button><button class="btn" data-do="custom">Vos phrases${s.custom ? ` (${s.custom})` : ""}</button>` : `<button class="btn" data-do="seat" ${s.spec && s.players.length >= MAX ? "disabled" : ""}>${s.spec ? "Jouer" : "Regarder seulement"}</button>`}</div>
     ${crew}${s.specs.length ? `<p>Dans le public : ${s.specs.map(p => esc(p.name)).join(", ")}</p>` : ""}${settings}</div>`;
 }

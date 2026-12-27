@@ -106,6 +106,8 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 .join { display: grid; grid-template-columns: 1fr auto; gap: .7rem; align-items: end; }
 .msg { color: #b3200a; font-weight: 700; }
 .msg:empty { display: none; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.duo .btn { padding-inline: .6em; line-height: 1.2; }
 
 /* Partie */
 .game { min-height: 100dvh; display: grid; grid-template-rows: auto auto auto 1fr auto; padding: 1rem clamp(1rem, 3vw, 2.6rem) 1.4rem; gap: .9rem; }

@@ -219,6 +219,7 @@ $("game").addEventListener("click", e => {
     case "no": return send({ t: "vote", v: false });
     case "say": return send({ t: "say", c: +x.c, i: +x.i });
     case "react": return send({ t: "react", i: +x.i });
+    case "rules": return openRules();
     case "voc": return vocToggle();
     case "share": return sharePodium();
     default: send({ t: x.do, id: x.id, v: x.v });
@@ -229,7 +230,8 @@ $("saveCustom").onclick = () => {
   if (G) { G.custom = { a: read("cA"), b: read("cB") }; push(); }
   $("dCustom").close();
 };
-$("bRules").onclick = () => $("dRules").showModal();
+const openRules = () => { $("dRules").showModal(); $("dRules").scrollTop = 0; };
+$("bRules").onclick = $("bRulesHome").onclick = openRules;
 $("bCards").onclick = () => $("dCards").showModal();
 $("bEnd").onclick = () => { if (confirm("Terminer la partie et afficher le classement ?")) send({ t: "end" }); };
 $("bQuit").onclick = () => {
