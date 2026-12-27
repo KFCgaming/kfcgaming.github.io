@@ -58,7 +58,7 @@
       </div>
       <div class="duo"><button type="button" class="btn" id="bRooms">Parties publiques</button><button type="button" class="btn" id="bRulesHome">Règles du jeu</button></div>
       <p id="homeMsg" class="msg" role="alert"></p>
-      <div class="homefoot"><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
+      <div class="homefoot"><button type="button" class="chip coins" data-purse data-coins></button><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
     </form>
 
     <div class="rival right" aria-hidden="true">
@@ -78,7 +78,8 @@
  <button class="chip" id="bMute" hidden>Couper mon micro</button>
  <button class="chip" id="bPlayers" hidden>Joueurs</button>
         
- <button class="chip" id="bRules">Règles</button>
+ <button class="chip" data-purse>Points et défis</button>
+        <button class="chip" id="bRules">Règles</button>
         <button class="chip" data-theme-open>Couleurs</button>
         <button class="chip" data-nsfw>NSFW+</button>
  <button class="chip" id="bSound" aria-pressed="true">Son</button>
@@ -103,17 +104,18 @@
   <dialog id="dRules">
     <div class="dhead"><h2>Les règles</h2><button class="chip" data-close>Fermer</button></div>
     <ol class="rules">
-      <li><b>Les cartes <em>20 s</em></b>Au début de chaque tour, chacun reçoit des cartes Réflexion et Réplique. Chaque carte contient 4 phrases.</li>
-      <li><b>La cible <em>15 s</em></b>Le premier joueur est tiré au sort. Il choisit qui il attaque.</li>
-      <li><b>La réflexion <em>20 s</em></b>Il choisit une phrase de ses cartes Réflexion et la dit à voix haute, avec le ton.</li>
-      <li><b>La réplique <em>20 s</em></b>La cible répond à voix haute avec une de ses cartes Réplique.</li>
-      <li><b>Les Taggles <em>30 s</em></b>Tout le monde vote, sauf celui qui vient de répliquer. Si tous donnent leur Taggle, c'est un Super-Taggle.</li>
+      <li><b>Les cartes <em>80 s</em></b>Au début de chaque tour, chacun reçoit des cartes Réflexion et Réplique. Chaque carte contient 4 phrases.</li>
+      <li><b>La cible <em>60 s</em></b>Le premier joueur est tiré au sort. Il choisit qui il attaque.</li>
+      <li><b>La réflexion <em>80 s</em></b>Il choisit une phrase de ses cartes Réflexion et la dit à voix haute, avec le ton.</li>
+      <li><b>La réplique <em>80 s</em></b>La cible répond à voix haute avec une de ses cartes Réplique.</li>
+      <li><b>Les Taggles <em>2 min</em></b>Tout le monde vote, sauf celui qui vient de répliquer. Si tous donnent leur Taggle, c'est un Super-Taggle.</li>
       <li><b>On enchaîne</b>La cible devient l'attaquant. Un tour compte autant de duels que de joueurs.</li>
     </ol>
     <p>Le classement suit le ratio : Taggles reçus ÷ Taggles possibles. 1 est un score parfait. Si le temps est écoulé, le jeu choisit au hasard à ta place.</p>
     <p><b>Accents imposés.</b> Certaines phrases indiquent comment les dire : en chuchotant, comme un robot… Joue le jeu, la salle te juge là-dessus aussi.</p>
     <p><b>Équipes.</b> On attaque toujours l'équipe d'en face. Le meilleur ratio d'équipe gagne.</p>
     <p><b>Tournoi.</b> Dans chaque match, chacun attaque une fois et les autres votent. Celui qui reçoit le plus de Taggles passe. En cas d'égalité, on refait une manche, puis c'est pile ou face.</p>
+    <p><b>Points.</b> Chaque partie terminée rapporte des points, à dépenser en cosmétiques pour ton perso.</p>
     <p>Ces temps sont ceux du rythme Normal. L'hôte peut choisir Rapide ou Tranquille.</p>
   </dialog>
 
@@ -129,11 +131,16 @@
   </dialog>
 
   <dialog id="dPerso">
-    <div class="dhead"><h2>Mon perso</h2><button class="chip" data-close>C'est bon</button></div>
+    <div class="dhead"><h2>Mon perso</h2><button class="chip coins" data-purse data-coins></button><button class="chip" data-close>C'est bon</button></div>
     <div class="editor">
       <div class="pside"><div id="pView"></div><button class="btn" id="pRandom">Au hasard</button><button class="chip" data-nsfw>NSFW+</button></div>
-      <div class="pmain"><div id="pTabs" class="ptabs"></div><div id="pGrid"></div></div>
+      <div class="pmain"><div id="pTabs" class="ptabs"></div><div id="pBuy" class="buybar" aria-live="polite" hidden></div><div id="pGrid"></div></div>
     </div>
+  </dialog>
+
+  <dialog id="dPurse">
+    <div class="dhead"><h2 data-coins></h2><button class="chip" data-close>Fermer</button></div>
+    <div id="purseBox" class="purse"></div>
   </dialog>
 
   <dialog id="dTheme">
@@ -152,11 +159,13 @@
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="phrases.js"></script>
+  <script src="cosmetiques.js"></script>
   <script src="perso.js"></script>
   <script src="partie.js"></script>
   <script src="vocal.js"></script>
   <script src="ecran.js"></script>
   <script src="sons.js"></script>
   <script src="game.js"></script>
+  <script src="boutique.js"></script>
 </body>
 </html>

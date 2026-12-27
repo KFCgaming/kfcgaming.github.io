@@ -130,15 +130,19 @@ const ratio = p => p.max ? p.got / p.max : 0;
 const fmt = n => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 
 function receive(s) {
+  const back = V && V.phase === "end" && s.phase === "lobby";
   V = s; endsAt = Date.now() + s.left;
   const key = s.seq + s.phase, fresh = key !== seenPhase;
   seenPhase = key;
   $("home").hidden = true; $("game").hidden = false;
   document.body.dataset.phase = s.phase;
+  earn(s);
   render();
   vocSync();
   arrivals(s);
   if (fresh) onPhase();
+  // Un perso changé sur l'écran de fin est envoyé au retour dans le salon.
+  if (back && s.players.some(p => p.id === s.me)) send({ t: "look", av });
 }
 /* ---------- Animations (le reste est dans anim.css) ---------- */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -292,7 +296,8 @@ function toggleNsfw() {
   if (!nsfwOn) setLook(tame(av)); else play(pickOne(["bisou", "heehee"]), .5);
   drawAvatar(); showNsfw();
   if (V) render();
-  if ($("dPerso").open) { editor.av = { ...av }; editor.draw(); }
+  if ($("dPerso").open) { editor.av = { ...av }; editor.trying = null; editor.draw(); }
+  showPurse();
 }
 document.querySelectorAll("[data-nsfw]").forEach(b => { b.onclick = toggleNsfw; });
 showNsfw();

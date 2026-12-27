@@ -158,18 +158,23 @@ function tame(a) {
 const GAP = '<ellipse class="gap" cx="50" cy="67" rx="12" ry="12" transform="scale(0)"/>';
 for (const m of PARTS.m) if (["Boudeuse", "Neutre"].includes(m[0])) m[1] += GAP;
 
+/* Pièces de la boutique (cosmetiques.js) : [nom, dessin, hauteur du chapeau, NSFW+, prix] */
+for (const [k, list] of Object.entries(BOUTIQUE())) (PARTS[k] ||= []).push(...list.map(([n, d, price, hat = 0, adult = false]) => [n, d, hat, adult, price]));
+const owned = (k, i) => !PARTS[k][i][4] || purse.own.includes(k + i);
+
 const TAPE = `<g transform="rotate(-9 50 67)"><rect x="24" y="59" width="52" height="16" rx="3" fill="#fff5e4"/><path d="m38 62 8 10m0-10-8 10m16-10 8 10m0-10-8 10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`;
 
 // Un masque par forme, partagé par tous les personnages : le motif ne déborde jamais.
 document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${PARTS.s.map((s, i) => `<mask id="forme${i}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><g fill="#fff" stroke="#fff" stroke-width="0">${s[1]}</g></mask>`).join("")}</defs></svg>`);
 
 const any = n => Math.floor(Math.random() * n);
-function randomAv() {
+/* Au hasard parmi ce que le joueur possède ; les bots, eux, se servent dans toute la boutique. */
+function randomAv(all = false) {
   const c = COLORS[any(COLORS.length)];
   let c2; do c2 = COLORS[any(COLORS.length)]; while (c2 === c);
-  const one = (k, from = 0) => { const ok = PARTS[k].map((_, i) => i).filter(i => i >= from && allowed(PARTS[k][i])); return ok[any(ok.length)]; };
+  const one = (k, from = 0) => { const ok = PARTS[k].map((_, i) => i).filter(i => i >= from && allowed(PARTS[k][i]) && (all || owned(k, i))); return ok[any(ok.length)] || 0; };
   const some = (k, chance) => Math.random() < chance ? one(k, 1) : 0;
-  return { s: one("s"), c, p: some("p", .45), c2, e: one("e"), m: one("m"), h: some("h", .75), g: some("g", .35), x: some("x", .5) };
+  return { s: one("s"), c, p: some("p", .45), c2, e: one("e"), m: one("m"), h: some("h", .75), g: some("g", .35), x: some("x", .5), a: some("a", .25), v: some("v", .4), o: some("o", .3) };
 }
 /* Les données viennent d'autres joueurs : on ne garde que des valeurs connues. */
 function cleanAv(a) {
@@ -187,33 +192,41 @@ function face(raw, mood = "") {
   const a = nsfwOn ? cleanAv(raw) : tame(cleanAv(raw)), shape = PARTS.s[a.s];
   // Sur un corps très sombre, un liseré clair garde le visage lisible.
   const rim = isDark(a.c) ? ' style="filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"' : "";
-  return `<svg class="face ${mood}" viewBox="${a.h ? "0 -26 100 126" : "0 0 100 100"}" aria-hidden="true"><g fill="${a.c}" stroke="${a.c}" stroke-width="0">${shape[1]}</g>${a.p ? `<g mask="url(#forme${a.s})" fill="${a.c2}">${PARTS.p[a.p][1]}</g>` : ""}<g fill="${INK}"${rim}><g class="eyes">${PARTS.e[a.e][1]}</g><g class="mouth">${mood === "shut" ? TAPE : PARTS.m[a.m][1]}</g></g>${PARTS.x[a.x][1]}${PARTS.g[a.g][1]}${a.h ? `<g transform="translate(50 ${shape[2]})">${PARTS.h[a.h][1]}</g>` : ""}</svg>`;
+  return `<svg class="face ${mood}" viewBox="${a.h ? "0 -26 100 126" : "0 0 100 100"}" aria-hidden="true" color="${a.c}">${PARTS.a[a.a][1]}<g fill="${a.c}" stroke="${a.c}" stroke-width="0">${shape[1]}</g>${a.p ? `<g mask="url(#forme${a.s})" fill="${a.c2}">${PARTS.p[a.p][1]}</g>` : ""}${a.v ? `<g mask="url(#forme${a.s})">${PARTS.v[a.v][1]}</g>` : ""}<g fill="${INK}"${rim}><g class="eyes">${PARTS.e[a.e][1]}</g><g class="mouth">${mood === "shut" ? TAPE : PARTS.m[a.m][1]}</g></g>${PARTS.x[a.x][1]}${PARTS.g[a.g][1]}${a.h ? `<g transform="translate(50 ${shape[2]})">${PARTS.h[a.h][1]}</g>` : ""}${PARTS.o[a.o][1]}</svg>`;
 }
 
 /* ---------- Éditeur ---------- */
-const TABS = { s: "Forme", c: "Couleurs", p: "Motif", e: "Yeux", m: "Bouche", h: "Chapeau", g: "Lunettes", x: "Détail" };
+const TABS = { s: "Forme", c: "Couleurs", p: "Motif", e: "Yeux", m: "Bouche", h: "Chapeau", g: "Lunettes", v: "Tenue", o: "Objet", a: "Aura", x: "Détail" };
 const editor = {
-  av: null, tab: "s", changed: null,
+  av: null, tab: "s", changed: null, trying: null, // trying : pièce essayée mais pas encore achetée
   open(av, changed) {
-    this.av = cleanAv(av); this.changed = changed;
+    this.av = cleanAv(av); this.changed = changed; this.trying = null;
     this.draw();
     document.getElementById("dPerso").showModal();
   },
-  set(part) { Object.assign(this.av, part); this.changed({ ...this.av }); this.draw(); },
+  set(part) { this.trying = null; Object.assign(this.av, part); this.changed({ ...this.av }); this.draw(); },
   draw() {
     const box = document.getElementById("dPerso"), focus = document.activeElement?.dataset?.key, a = this.av, t = this.tab;
-    box.querySelector("#pView").innerHTML = face(a, "talk");
+    box.querySelector("#pView").innerHTML = face(this.trying ? { ...a, [this.trying.k]: this.trying.i } : a, "talk");
+    this.drawBuy(box);
     box.querySelector("#pTabs").innerHTML = Object.entries(TABS).map(([k, n]) => `<button data-key="t${k}" data-tab="${k}" aria-pressed="${k === t}">${n}</button>`).join("");
     const colors = (k, title) => `<fieldset><legend>${title}</legend><div class="dots-row">${COLORS.map(c => `<button class="dot" data-key="${k}${c}" data-k="${k}" data-v="${c}" style="background:${c}" aria-label="${title} ${c}" aria-pressed="${a[k] === c}"></button>`).join("")}<label class="free">Au choix<input type="color" data-free="${k}" value="${a[k]}"></label></div></fieldset>`;
     box.querySelector("#pGrid").innerHTML = t === "c" ? colors("c", "Corps") + colors("c2", "Motif") + (a.p ? "" : "<p>La couleur du motif se verra quand tu en auras choisi un.</p>")
-      : `<div class="parts">${PARTS[t].map((p, i) => allowed(p) ? `<button data-key="${t}${i}" data-k="${t}" data-v="${i}" aria-pressed="${a[t] === i}">${face({ ...a, [t]: i })}<span>${p[0]}</span>${p[3] ? '<em class="adult">18+</em>' : ""}</button>` : "").join("")}</div>`;
+      : `<div class="parts">${PARTS[t].map((p, i) => allowed(p) ? `<button data-key="${t}${i}" data-k="${t}" data-v="${i}" class="${owned(t, i) ? "" : "locked"}" aria-pressed="${this.trying ? this.trying.k === t && this.trying.i === i : a[t] === i}">${face({ ...a, [t]: i })}<span>${p[0]}</span>${owned(t, i) ? "" : `<em class="price">${p[4]} pts</em>`}${p[3] ? '<em class="adult">18+</em>' : ""}</button>` : "").join("")}</div>`;
     if (focus) [...box.querySelectorAll("[data-key]")].find(b => b.dataset.key === focus)?.focus({ preventScroll: true });
+  },
+  drawBuy(box) {
+    const bar = box.querySelector("#pBuy"), { k, i } = this.trying || {}, p = this.trying && PARTS[k][i];
+    bar.hidden = !p;
+    bar.innerHTML = p ? `<span><b>${p[0]}</b>${purse.coins >= p[4] ? `${p[4]} points` : `Il te manque ${plural(p[4] - purse.coins, "point")}`}</span>${purse.coins >= p[4] ? '<button class="btn alt" data-buy>Acheter</button>' : '<button class="btn" data-purse>Gagner des points</button>'}` : "";
   }
 };
 document.getElementById("dPerso").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.tab) { editor.tab = b.dataset.tab; editor.draw(); }
+  if ("buy" in b.dataset) { const { k, i } = editor.trying; if (buy(k, i)) editor.set({ [k]: i }); }
+  else if (b.dataset.k && b.dataset.k[0] !== "c" && !owned(b.dataset.k, +b.dataset.v)) { editor.trying = { k: b.dataset.k, i: +b.dataset.v }; editor.draw(); }
+  else if (b.dataset.tab) { editor.tab = b.dataset.tab; editor.draw(); }
   else if (b.dataset.k) editor.set({ [b.dataset.k]: b.dataset.k[0] === "c" ? b.dataset.v : +b.dataset.v });
   else if (b.id === "pRandom") editor.set(randomAv());
 });

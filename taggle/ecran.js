@@ -66,6 +66,7 @@ function endView(s) {
     ${s.mode === "equipes" ? `<div class="versus-score">${[0, 1].map(t => `<p><b>${TEAMS[t]}</b><span class="display">${fmt(teamScore(s.players, t).r)}</span></p>`).join("")}</div>` : ""}
     <div class="podium">${slots.map(([p, h, n]) => `<div class="${p === r[0] ? "first" : ""}">${pic(p, p === r[0] ? "talk" : "")}${esc(p.name)}<div class="block" style="--h:${h}px">${cup ? n : fmt(ratio(p))}</div></div>`).join("")}</div>
     <div class="row"><button class="btn alt" data-do="share">Partager le podium</button>${s.host ? `<button class="btn" data-do="again">Rejouer</button>` : ""}</div>
+    ${gainView(s)}
     <ul class="titles">${r.map((p, i) => `<li style="--n:${i}">${pic(p)}<span><b>${esc(s.titles[p.id] || "")}</b>${esc(p.name)}</span></li>`).join("")}</ul>
     <table class="scores"><thead><tr><th>Joueur</th><th>Taggles</th><th>Super</th><th>Ratio</th></tr></thead><tbody>${r.map((p, i) => `<tr><td>${i + 1}. ${esc(p.name)}</td><td>${p.got} / ${p.max}</td><td>${p.sup}</td><td><b>${fmt(ratio(p))}</b></td></tr>`).join("")}</tbody></table>
     ${s.best ? `<div><p><b>La réplique de la partie, par ${esc(s.best.by)}</b></p><p>« ${esc(s.best.l1)} »</p><p class="display" style="font-size:1.5rem;margin-top:.5rem;max-width:26ch">« ${esc(s.best.l2)} »</p></div>` : ""}
@@ -141,7 +142,7 @@ function showReact(i) {
 /* ---------- Image à partager ---------- */
 async function faceImage(av) {
   const a = cleanAv(av), mask = `<defs><mask id="forme${a.s}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><g fill="#fff" stroke="#fff" stroke-width="0">${PARTS.s[a.s][1]}</g></mask></defs>`;
-  const svg = face(av).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${a.h ? 504 : 400}" `).replace(">", ">" + mask);
+  const wide = a.a || a.o, svg = face(av).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${wide ? 560 : 400}" height="${wide || a.h ? 504 : 400}" `).replace(/viewBox="[^"]+"/, m => wide ? 'viewBox="-20 -26 140 126"' : m).replace(">", ">" + mask);
   const img = new Image();
   img.src = "data:image/svg+xml," + encodeURIComponent(svg);
   await img.decode();
@@ -171,7 +172,7 @@ async function podiumImage(s) {
   text(headline(s, r), W / 2, 200, big, 60, 980, 2);
   for (const [p, x, h, color, label] of [[r[1], 200, 130, paper, "2e"], [r[0], 540, 210, red, "1er"], [r[2], 880, 90, paper, "3e"]]) {
     if (!p) continue;
-    const img = await faceImage(p.av), w = p === r[0] ? 230 : 180, ih = w * img.height / img.width, top = 850 - h;
+    const img = await faceImage(p.av), w = (p === r[0] ? 230 : 180) * img.width / 400, ih = w * img.height / img.width, top = 850 - h;
     box(x - 150, top, 300, h, [36, 36, 0, 0], color);
     text(cup ? label : fmt(ratio(p)), x, top + h / 2 + 22, big, 58, 260, 1);
     text(p.name, x, top - 18, small, 38, 300, 1);

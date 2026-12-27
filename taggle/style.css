@@ -300,6 +300,27 @@ body[data-phase="versus"] { --bg: var(--cobalt); --fg: var(--onb); }
 .parts [aria-pressed="true"] { border-color: currentColor; }
 .parts .face { width: 62px; margin: 0 auto .4rem; }
 .parts .face * { animation: none; }
+/* Boutique, points et défis */
+.dhead .coins { margin-left: auto; margin-right: .5rem; }
+.coins { font-weight: 750; }
+.parts .locked .face { opacity: .62; }
+.price { display: table; margin: .25rem auto 0; font-style: normal; font-size: .8rem; font-weight: 750; padding: .05em .55em; border-radius: 99px; background: var(--sun); color: #24111f; }
+.buybar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; padding: .7rem .7rem .7rem 1.1rem; border-radius: 1.2rem; background: var(--sun); color: #24111f; }
+.buybar[hidden] { display: none; }
+.buybar span b { display: block; line-height: 1.2; }
+.buybar .btn { flex: none; }
+.purse { display: grid; gap: 1rem; justify-items: start; }
+.purse p { margin: 0; }
+.purse h3 { font-size: 1.15rem; margin-top: .4rem; }
+.purse ul, .gain ul { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; gap: .45rem; }
+.earn li, .gain li { display: flex; justify-content: space-between; gap: 1rem; }
+.purse .defis { gap: 1rem; }
+.defis li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: center; }
+.defis span b { display: block; }
+.defis em { font-style: normal; font-weight: 750; }
+.defis i { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: linear-gradient(var(--cobalt), var(--cobalt)) 0 / calc(var(--p) * 100%) 100% no-repeat color-mix(in srgb, currentColor 16%, transparent); }
+.gain { display: grid; gap: .8rem; justify-items: center; width: min(100%, 420px); }
+.gain h3 { font-size: 2.2rem; }
 .adult { display: table; margin: .25rem auto 0; font-style: normal; font-size: .8rem; font-weight: 750; padding: .05em .55em; border-radius: 99px; background: var(--tomato); color: var(--ink); }
 fieldset { border: 0; padding: 0; margin-bottom: 1.3rem; }
 legend { font-weight: 700; margin-bottom: .6rem; }

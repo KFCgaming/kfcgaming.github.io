@@ -106,7 +106,7 @@ function viewFor(p) {
   const h = heir(), end = G.phase === "end", pid = x => x.conn ? x.conn.peer : PREFIX + G.code;
   return {
     code: G.code, next: G.nextCode, online: G.online, pub: G.pub, mode: G.mode, speed: G.speed, tones: G.tones, phase: G.phase,
-    round: G.round, rounds: G.rounds, duel: G.duel, duels: duels(), seq: G.seq, nv: G.nv, total: G.total, left: Math.max(0, G.deadline - Date.now()),
+    round: G.round, rounds: G.rounds, duel: G.duel, duels: duels(), seq: G.seq, gid: G.gid, nv: G.nv, total: G.total, left: Math.max(0, G.deadline - Date.now()),
     atk: G.atk, def: G.def, l1: G.l1, l2: G.l2, a1: G.a1, a2: G.a2, sup: G.sup, m: G.m, stage: G.tour ? G.tour.name : "",
     best: end ? G.best : null, titles: end ? G.titles : {}, champ: end ? G.champ : null, issue: issue(),
     me: p.id, spec: !!p.spec, host: p.id === G.boss, heir: h ? h.id : null, hand: p.hand, custom: G.custom.a.length + G.custom.b.length,
@@ -344,7 +344,7 @@ function act(p, m) {
   if (!lobby) return;
   if (m.t === "bot" && G.players.length < MAX) {
     const names = BOTS.filter(n => !G.players.some(y => y.name === n));
-    addPlayer(names[0] ? pickOne(names) : "Bot", randomAv(), { bot: true });
+    addPlayer(names[0] ? pickOne(names) : "Bot", randomAv(true), { bot: true });
   }
   else if (m.t === "pub") G.pub = !G.pub;
   else if (m.t === "tones") G.tones = !G.tones;
@@ -352,7 +352,7 @@ function act(p, m) {
   else if (m.t === "speed" && Object.hasOwn(SPEEDS, m.v)) G.speed = m.v;
   else if (m.t === "rounds") G.rounds = Math.min(10, Math.max(1, G.rounds + (m.d > 0 ? 1 : -1)));
   else if (m.t === "start" && !issue()) {
-    Object.assign(G, { round: 1, best: null, decks: {}, tour: null, m: null, champ: null, titles: {} });
+    Object.assign(G, { gid: Date.now().toString(36) + rnd(1e6).toString(36), round: 1, best: null, decks: {}, tour: null, m: null, champ: null, titles: {} });
     G.players.forEach(y => Object.assign(y, blank()));
     if (G.mode === "tournoi") return startStage(G.players.map(y => y.id));
     G.atk = pickOne(G.players).id;
