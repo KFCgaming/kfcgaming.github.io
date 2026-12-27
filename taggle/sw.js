@@ -1,7 +1,7 @@
 "use strict";
 /* Réseau d'abord : une mise à jour publiée arrive tout de suite. Sans réseau, on sert la copie. */
 const CACHE = "taggle-v1";
-const FILES = ["./", "style.css", "mobile.css", "perso.js", "phrases.js", "game.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "style.css", "mobile.css", "perso.js", "phrases.js", "partie.js", "vocal.js", "ecran.js", "game.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 const PEERJS = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const CDN = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 

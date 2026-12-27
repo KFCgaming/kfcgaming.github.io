@@ -242,6 +242,33 @@ html[data-mode="dark"] .logo { color: var(--paper); }
 .btn.alt { color: var(--onb); }
 body[data-phase="reply"] { --fg: var(--onb); }
 
+/* Modes, titres, public et vocal */
+body[data-phase="versus"] { --bg: var(--cobalt); --fg: var(--onb); }
+.ton { font-style: normal; font-size: .84em; font-weight: 750; background: var(--sun); color: var(--ink); padding: .08em .5em; border-radius: .5em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.setup { display: grid; gap: .8rem; justify-items: center; width: min(100%, 560px); }
+.setup .modes { width: 100%; margin: 0; }
+.setup .modes button { min-height: 44px; line-height: 1.15; }
+.team { display: grid; gap: .8rem; justify-items: center; width: 100%; }
+.team h3 { font-size: 1.5rem; }
+.versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .8rem clamp(.8rem, 4vw, 3rem); align-items: center; width: min(100%, 760px); font-weight: 750; font-size: 1.2rem; }
+.versus .pic { width: min(100%, 220px); margin: auto; align-self: end; }
+.versus .display { font-size: clamp(1.3rem, 5vw, 3rem); }
+.versus-score { display: flex; gap: 2.5rem; }
+.versus-score b, .versus-score span { display: block; }
+.versus-score span { font-size: 2.4rem; }
+.titles { list-style: none; padding: 0; width: min(100%, 760px); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem 1.2rem; text-align: left; }
+.titles li { display: flex; align-items: center; gap: .8rem; }
+.titles .pic { width: 52px; flex: none; }
+.titles b { display: block; line-height: 1.2; }
+.rail .sep { align-self: center; font-size: .95rem; }
+.rail .voc .pic { position: relative; }
+.rail .voc .pic::after { content: ""; position: absolute; right: -3px; bottom: 0; width: 13px; height: 13px; border-radius: 50%; background: #2fd06f; border: 2px solid var(--ink); }
+.reacts { display: flex; gap: .6rem; justify-content: center; }
+.reacts button { width: 64px; height: 64px; font-size: 2rem; line-height: 1; border-radius: 50%; background: color-mix(in srgb, currentColor 13%, transparent); }
+.reacts button:active { transform: scale(.88); }
+.react { position: fixed; bottom: 90px; font-size: 3rem; z-index: 19; pointer-events: none; animation: envol 2.3s ease-out both; }
+@keyframes envol { from { transform: translateY(40px) scale(.4); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-65vh) rotate(18deg); opacity: 0; } }
+
 /* Salons publics */
 .rooms { display: grid; gap: .6rem; }
 .room { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; border-radius: 1.2rem; background: color-mix(in srgb, currentColor 8%, transparent); }

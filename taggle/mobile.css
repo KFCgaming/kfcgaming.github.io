@@ -129,6 +129,11 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .stamp { font-size: .8rem; }
 }
 
+@media (max-width: 700px), (max-height: 500px) {
+  .setup .modes button { padding: .4em .3em; font-size: .92rem; }
+  #hand:has(.reacts) { position: sticky; bottom: 0; background: var(--bg); padding: .4rem 0; z-index: 7; }
+}
+
 /* Petits téléphones */
 @media (max-width: 700px) and (max-height: 700px) {
   .stage { gap: .6rem; }
@@ -157,6 +162,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* Paysage : peu de hauteur */
 @media (max-height: 500px) and (min-width: 701px) {
   .chip { min-height: 44px; }
+  .bar nav.open { grid-template-columns: 1fr 1fr; width: min(100%, 440px); }
   .stage { gap: .5rem; }
   .stage h2 { font-size: 1.3rem; }
   .side { gap: .8rem; }

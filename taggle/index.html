@@ -73,6 +73,9 @@
       <button class="chip" id="bCards" hidden>Mes cartes</button>
       <button class="chip" id="bMenu" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav id="nav">
+        <button class="chip" id="bVoc">Rejoindre le vocal</button>
+ <button class="chip" id="bMute" hidden>Couper mon micro</button>
+ <button class="chip" id="bPlayers" hidden>Joueurs</button>
         
  <button class="chip" id="bRules">Règles</button>
         <button class="chip" data-theme-open>Couleurs</button>
@@ -105,6 +108,15 @@
       <li><b>On enchaîne</b>La cible devient l'attaquant. Un tour compte autant de duels que de joueurs.</li>
     </ol>
     <p>Le classement suit le ratio : Taggles reçus ÷ Taggles possibles. 1 est un score parfait. Si le temps est écoulé, le jeu choisit au hasard à ta place.</p>
+    <p><b>Accents imposés.</b> Certaines phrases indiquent comment les dire : en chuchotant, comme un robot… Joue le jeu, la salle te juge là-dessus aussi.</p>
+    <p><b>Équipes.</b> On attaque toujours l'équipe d'en face. Le meilleur ratio d'équipe gagne.</p>
+    <p><b>Tournoi.</b> Dans chaque match, chacun attaque une fois et les autres votent. Celui qui reçoit le plus de Taggles passe. En cas d'égalité, on refait une manche, puis c'est pile ou face.</p>
+    <p>Ces temps sont ceux du rythme Normal. L'hôte peut choisir Rapide ou Tranquille.</p>
+  </dialog>
+
+  <dialog id="dPlayers">
+    <div class="dhead"><h2>Joueurs</h2><button class="chip" data-close>Fermer</button></div>
+    <div id="playerList" class="rooms"></div>
   </dialog>
 
   <dialog id="dRooms">
@@ -138,6 +150,9 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="phrases.js"></script>
   <script src="perso.js"></script>
+  <script src="partie.js"></script>
+  <script src="vocal.js"></script>
+  <script src="ecran.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
