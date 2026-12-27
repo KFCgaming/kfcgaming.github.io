@@ -326,7 +326,13 @@ function join(code, name, av) {
       clearTimeout(timer);
       if (m.t === "state") receive(m.s); else if (m.t === "no") fail(m.why);
     });
-    link.on("close", () => fail("La connexion avec l'hôte est coupée."));
+    link.on("close", () => {
+      if (peer !== mine) return;
+      const playing = !!V;
+      fail("La connexion avec l'hôte est coupée.");
+      // Téléphone verrouillé, réseau changé… : on tente de reprendre sa place.
+      if (playing) setTimeout(() => { if (!peer) join(code, name, av); }, 800);
+    });
   });
   mine.on("error", e => {
     if (e.type === "peer-unavailable") fail("Aucun salon ouvert avec ce code.");
@@ -337,6 +343,7 @@ function send(m) { if (G) act(G.players[0], m); else if (link && link.open) link
 function leave(why = "") {
   const old = peer;
   stopDir();
+  if (wake) wake.release();
   peer = link = G = V = null; seenPhase = ""; last.clear();
   if (old) old.destroy();
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
@@ -371,7 +378,8 @@ function onPhase() {
   if (V.phase !== "lobby") $("dPerso").close();
   if (V.phase !== "lobby") scrollTo({ top: 0, behavior: "smooth" });
   if (V.phase === "deal") [0, .08, .16].forEach(t => tone(420, t, .06, "triangle", .1, 260));
-  else if (mine) sfx.turn(); else sfx.pop();
+  else if (mine) { sfx.turn(); navigator.vibrate?.(80); } else sfx.pop();
+  keepAwake();
   if (V.phase === "reply") speak(V.l1);
   if (V.phase === "vote") speak(V.l2);
   $("fx").className = "";
@@ -548,6 +556,20 @@ function toggleNsfw() {
 }
 document.querySelectorAll("[data-nsfw]").forEach(b => { b.onclick = toggleNsfw; });
 showNsfw();
+
+/* ---------- Téléphone ---------- */
+let wake = null;
+/* Empêche l'écran de se mettre en veille pendant qu'on est dans un salon. */
+async function keepAwake() {
+  if (!V || wake || document.hidden || !navigator.wakeLock) return;
+  try {
+    wake = await navigator.wakeLock.request("screen");
+    wake.addEventListener("release", () => { wake = null; });
+  } catch { /* refusé, par exemple en économie d'énergie */ }
+}
+document.addEventListener("visibilitychange", keepAwake);
+function menu(open) { $("nav").classList.toggle("open", open); $("bMenu").setAttribute("aria-expanded", open); }
+document.addEventListener("click", e => menu(!!e.target.closest("#bMenu") && !$("nav").classList.contains("open")));
 
 /* ---------- Application installable ---------- */
 let installer = null;

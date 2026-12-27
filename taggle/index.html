@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Taggle, le duel de répliques</title>
   <meta name="description" content="Une réflexion, une réplique, et tout le monde vote. De 3 à 10 joueurs, sans inscription.">
   <meta name="theme-color" content="#ff4a3d">
@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
   <script>
     // Appliqué avant l'affichage pour éviter un flash de la mauvaise couleur.
     (() => {
@@ -69,8 +70,10 @@
     <header class="bar">
       <strong class="mini">Taggle</strong>
       <span id="info" class="info"></span>
-      <nav>
-        <button class="chip" id="bCards" hidden>Mes cartes</button>
+      <button class="chip" id="bCards" hidden>Mes cartes</button>
+      <button class="chip" id="bMenu" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav">
+        
  <button class="chip" id="bRules">Règles</button>
         <button class="chip" data-theme-open>Couleurs</button>
         <button class="chip" data-nsfw>NSFW+</button>
