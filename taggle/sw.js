@@ -9,7 +9,9 @@ self.addEventListener("install", e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
   // Les bruitages aussi, sans bloquer l'installation s'il en manque un.
-  const sons = ["cloche", "coup", "gong", "badum", "rires", "clown", "toon", "foule", "huees", "bravo", "clap", "ohhh", "ressort", "glisse", "magie", "disparait", "bisou", "tac", "prout1", "prout2", "prout3"];
+  const sons = ["cloche", "coup", "gong", "badum", "rires", "clown", "toon", "foule", "huees", "bravo", "clap", "ohhh", "ressort", "glisse", "magie", "disparait", "bisou", "tac", "prout1", "prout2", "prout3",
+    "boom", "bruh", "cheh", "violon", "homernul", "rate", "chat", "ohnon", "glas", "alerte",
+    "tg_simple", "tg_cobra", "tg_homer", "tg_aller", "tg_ouvre", "tg_groland", "tg_fermer", "tg_moche", "tg_flanders", "tg_kassos", "tg_rhobalas", "tg_amixem", "tg_vilebrequin", "tg_vilebrequin2", "tg_faaah", "tg_perceval"];
   await Promise.allSettled(sons.map(n => cache.add(`sons/${n}.mp3`)));
   // Facultatif : l'installation ne doit pas échouer si ce site externe est en panne.
   try { await cache.put(PEERJS, await fetch(PEERJS, { mode: "no-cors" })); } catch { /* sera mis en cache plus tard */ }

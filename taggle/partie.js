@@ -106,7 +106,7 @@ function viewFor(p) {
   const h = heir(), end = G.phase === "end", pid = x => x.conn ? x.conn.peer : PREFIX + G.code;
   return {
     code: G.code, next: G.nextCode, online: G.online, pub: G.pub, mode: G.mode, speed: G.speed, tones: G.tones, phase: G.phase,
-    round: G.round, rounds: G.rounds, duel: G.duel, duels: duels(), seq: G.seq, total: G.total, left: Math.max(0, G.deadline - Date.now()),
+    round: G.round, rounds: G.rounds, duel: G.duel, duels: duels(), seq: G.seq, nv: G.nv, total: G.total, left: Math.max(0, G.deadline - Date.now()),
     atk: G.atk, def: G.def, l1: G.l1, l2: G.l2, a1: G.a1, a2: G.a2, sup: G.sup, m: G.m, stage: G.tour ? G.tour.name : "",
     best: end ? G.best : null, titles: end ? G.titles : {}, champ: end ? G.champ : null, issue: issue(),
     me: p.id, spec: !!p.spec, host: p.id === G.boss, heir: h ? h.id : null, hand: p.hand, custom: G.custom.a.length + G.custom.b.length,
@@ -202,6 +202,7 @@ function closeVote() {
   G.sup = v.length > 1 && n === v.length;
   if (G.sup) d.sup++;
   if (n && (!G.best || n > G.best.n)) G.best = { n, by: d.name, l1: G.l1, l2: G.l2 };
+  G.nv = (G.nv || 0) + 1; // numéro du verdict : choisit la voix, voir sons.js
   phase("result", G.sup ? SECS.super : SECS.result);
 }
 function nextDuel() {
