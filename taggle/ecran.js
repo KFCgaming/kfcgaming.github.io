@@ -134,6 +134,7 @@ function showReact(i) {
   const e = document.createElement("span");
   e.className = "react"; e.textContent = REACTS[i]; e.style.left = 5 + rnd(85) + "%";
   document.body.append(e);
+  reactSound(i);
   setTimeout(() => e.remove(), 2400);
 }
 

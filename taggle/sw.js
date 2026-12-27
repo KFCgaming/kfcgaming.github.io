@@ -1,13 +1,16 @@
 "use strict";
 /* Réseau d'abord : une mise à jour publiée arrive tout de suite. Sans réseau, on sert la copie. */
 const CACHE = "taggle-v1";
-const FILES = ["./", "style.css", "mobile.css", "anim.css", "perso.js", "phrases.js", "partie.js", "vocal.js", "ecran.js", "game.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "style.css", "mobile.css", "anim.css", "perso.js", "phrases.js", "partie.js", "vocal.js", "ecran.js", "sons.js", "game.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 const PEERJS = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const CDN = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+  // Les bruitages aussi, sans bloquer l'installation s'il en manque un.
+  const sons = ["cloche", "coup", "gong", "badum", "rires", "clown", "toon", "foule", "huees", "bravo", "clap", "ohhh", "ressort", "glisse", "magie", "disparait", "bisou", "tac", "prout1", "prout2", "prout3"];
+  await Promise.allSettled(sons.map(n => cache.add(`sons/${n}.mp3`)));
   // Facultatif : l'installation ne doit pas échouer si ce site externe est en panne.
   try { await cache.put(PEERJS, await fetch(PEERJS, { mode: "no-cors" })); } catch { /* sera mis en cache plus tard */ }
   await self.skipWaiting();

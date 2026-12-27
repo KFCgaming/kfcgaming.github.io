@@ -137,6 +137,7 @@ function receive(s) {
   document.body.dataset.phase = s.phase;
   render();
   vocSync();
+  arrivals(s);
   if (fresh) onPhase();
 }
 /* ---------- Animations (le reste est dans anim.css) ---------- */
@@ -175,6 +176,7 @@ function onPhase() {
   else if (mine) { sfx.turn(); navigator.vibrate?.(80); } else sfx.pop();
   keepAwake();
   sweep(V.phase);
+  ambiance();
   if (V.phase === "end") confetti();
   if (V.phase === "reply") speak(V.l1);
   if (V.phase === "vote") speak(V.l2);
@@ -202,7 +204,8 @@ function drawAvatar() { $("avatar").innerHTML = face(av); localStorage.taggleAv 
 function setLook(next) { av = next; drawAvatar(); sfx.pop(); if (V && V.phase === "lobby") send({ t: "look", av }); }
 function openEditor() { editor.open(av, setLook); }
 $("avEdit").onclick = openEditor;
-$("avRandom").onclick = () => setLook(randomAv());
+$("avRandom").onclick = () => { setLook(randomAv()); play("ressort", .3); };
+$("pRandom").addEventListener("click", () => play("ressort", .3));
 drawAvatar();
 $("heroA").innerHTML = face({ s: 4, c: "#ffd84a", p: 0, c2: "#ffffff", e: 4, m: 0, h: 5, g: 0, x: 4 }, "talk");
 $("heroB").innerHTML = face({ s: 6, c: "#ff9fcb", p: 0, c2: "#ffffff", e: 1, m: 2, h: 3, g: 5, x: 2 });
@@ -277,7 +280,7 @@ $("playerList").onclick = e => {
   if (b && confirm(`Exclure ${b.dataset.name} ? Il ne pourra pas revenir dans ce salon.`)) send({ t: "kick", id: b.dataset.kick });
 };
 const toggles = () => { $("bSound").setAttribute("aria-pressed", soundOn); $("bVoice").setAttribute("aria-pressed", voiceOn); };
-$("bSound").onclick = () => { soundOn = !soundOn; localStorage.taggleSound = soundOn ? "1" : "0"; toggles(); sfx.pop(); };
+$("bSound").onclick = () => { soundOn = !soundOn; hush(); localStorage.taggleSound = soundOn ? "1" : "0"; toggles(); sfx.pop(); };
 $("bVoice").onclick = () => { voiceOn = !voiceOn; localStorage.taggleVoice = voiceOn ? "1" : "0"; if (!voiceOn) window.speechSynthesis?.cancel(); toggles(); };
 toggles();
 /* ---------- NSFW+ : réglage personnel, il ne change que ce que CE joueur voit ---------- */
@@ -286,7 +289,7 @@ function toggleNsfw() {
   if (!nsfwOn && !confirm("NSFW+ affiche des cosmétiques osés sur tous les persos. Confirmes-tu avoir 18 ans ou plus ?")) return;
   nsfwOn = !nsfwOn;
   localStorage.taggleNsfw = nsfwOn ? "1" : "0";
-  if (!nsfwOn) setLook(tame(av)); else sfx.pop();
+  if (!nsfwOn) setLook(tame(av)); else play("bisou", .5);
   drawAvatar(); showNsfw();
   if (V) render();
   if ($("dPerso").open) { editor.av = { ...av }; editor.draw(); }
