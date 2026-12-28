@@ -25,7 +25,9 @@ function loadSounds() {
 function play(name, vol = .5, delay = 0, keep = false) {
   if (!soundOn || !buffers[name] || playing.size > 7) return;
   try {
-    const c = audioCtx(), s = c.createBufferSource(), g = c.createGain();
+    const c = audioCtx();
+    if (soundLocked()) return;
+    const s = c.createBufferSource(), g = c.createGain();
     s.buffer = buffers[name];
     if (!keep) s.playbackRate.value = .96 + Math.random() * .08; // jamais tout à fait le même
     g.gain.value = vol;

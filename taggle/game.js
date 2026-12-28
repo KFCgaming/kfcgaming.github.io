@@ -13,11 +13,14 @@ const BOTS = ["Gérard", "Monique", "Kévin", "Josiane", "Norbert", "Ginette", "
 
 /* ---------- Sons ---------- */
 let audio, soundOn = localStorage.taggleSound !== "0", voiceOn = localStorage.taggleVoice === "1";
+/* Sans geste reconnu (une manette n'en est pas un), le navigateur garde le son bloqué : on n'empile rien. */
+const soundLocked = () => (!audio || audio.state === "suspended") && navigator.userActivation?.hasBeenActive === false;
 function tone(freq, at = 0, dur = .12, type = "triangle", vol = .15, to = freq) {
   if (!soundOn) return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
+    if (soundLocked()) return;
     const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
@@ -177,7 +180,7 @@ function onPhase() {
   if (V.phase !== "lobby") $("dPerso").close();
   if (V.phase !== "lobby") scrollTo({ top: 0, behavior: "smooth" });
   if (V.phase === "deal") [0, .08, .16].forEach(t => tone(420, t, .06, "triangle", .1, 260));
-  else if (mine) { sfx.turn(); navigator.vibrate?.(80); } else sfx.pop();
+  else if (mine) { sfx.turn(); navigator.vibrate?.(80); rumble(); } else sfx.pop();
   keepAwake();
   sweep(V.phase);
   ambiance();
@@ -271,17 +274,17 @@ $("saveCustom").onclick = () => {
 const openRules = () => { $("dRules").showModal(); $("dRules").scrollTop = 0; };
 $("bRules").onclick = $("bRulesHome").onclick = openRules;
 $("bCards").onclick = () => $("dCards").showModal();
-$("bEnd").onclick = () => { if (confirm("Terminer la partie et afficher le classement ?")) send({ t: "end" }); };
+$("bEnd").onclick = () => { sure("Terminer la partie et afficher le classement ?", () => send({ t: "end" })); };
 $("bQuit").onclick = () => {
   const h = G && heir();
-  if (confirm(h ? `Quitter le salon ? ${h.name} deviendra l'hôte.` : "Quitter le salon ?")) leave();
+  sure(h ? `Quitter le salon ? ${h.name} deviendra l'hôte.` : "Quitter le salon ?", leave);
 };
 $("bVoc").onclick = vocToggle;
 $("bMute").onclick = vocMute;
 $("bPlayers").onclick = () => $("dPlayers").showModal();
 $("playerList").onclick = e => {
   const b = e.target.closest("[data-kick]");
-  if (b && confirm(`Exclure ${b.dataset.name} ? Il ne pourra pas revenir dans ce salon.`)) send({ t: "kick", id: b.dataset.kick });
+  if (b) sure(`Exclure ${b.dataset.name} ? Il ne pourra pas revenir dans ce salon.`, () => send({ t: "kick", id: b.dataset.kick }));
 };
 const toggles = () => { $("bSound").setAttribute("aria-pressed", soundOn); $("bVoice").setAttribute("aria-pressed", voiceOn); };
 $("bSound").onclick = () => { soundOn = !soundOn; hush(); localStorage.taggleSound = soundOn ? "1" : "0"; toggles(); sfx.pop(); };
@@ -290,7 +293,10 @@ toggles();
 /* ---------- NSFW+ : réglage personnel, il ne change que ce que CE joueur voit ---------- */
 const showNsfw = () => document.querySelectorAll("[data-nsfw]").forEach(b => b.setAttribute("aria-pressed", nsfwOn));
 function toggleNsfw() {
-  if (!nsfwOn && !confirm("NSFW+ affiche des cosmétiques osés sur tous les persos. Confirmes-tu avoir 18 ans ou plus ?")) return;
+  if (nsfwOn) switchNsfw();
+  else sure("NSFW+ affiche des cosmétiques osés sur tous les persos. Confirmes-tu avoir 18 ans ou plus ?", switchNsfw);
+}
+function switchNsfw() {
   nsfwOn = !nsfwOn;
   localStorage.taggleNsfw = nsfwOn ? "1" : "0";
   if (!nsfwOn) setLook(tame(av)); else play(pickOne(["bisou", "heehee"]), .5);
