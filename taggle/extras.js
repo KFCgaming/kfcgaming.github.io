@@ -84,7 +84,7 @@ function openTv(code) {
   return join(code, "Télé", av, true);
 }
 function tvLobby(s) {
-  return `<div class="lobby"><h2>Prenez vos téléphones</h2><p>Va sur <b>${esc(location.host + location.pathname.replace(/index\.html$/, ""))}</b> et entre ce code</p>
+  return `<div class="tvlobby"><h2>Prenez vos téléphones</h2><p>Va sur <b>${esc(location.host + location.pathname.replace(/index\.html$/, ""))}</b> et entre ce code</p>
     <div class="bigcode">${s.code}</div>
     <div class="crew">${s.players.map(p => `<div class="p">${pic(p)}${esc(p.name)}${badge(p)}</div>`).join("")}</div>
     <p>${s.issue ? esc(s.issue) : "L'hôte peut lancer la partie depuis son téléphone."}</p></div>`;

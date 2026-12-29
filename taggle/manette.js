@@ -111,8 +111,8 @@ function padNear(from, dir, items) {
     const far = back ? a[lo] - b[hi] : b[lo] - a[hi];
     if (far < -size / 2) continue;
     const side = Math.max(0, b[l2] - a[h2], a[l2] - b[h2]), mid = Math.abs(b[l2] + b[h2] - a[l2] - a[h2]) / 2;
-    if (flat && side > 0) continue; // à gauche et à droite, on reste sur la même ligne
-    const score = Math.max(0, far) + side * 2 + mid * .3;
+    const off = flat && side > 0 ? 1e4 : 0; // à gauche et à droite, la même ligne d'abord, le reste seulement s'il n'y a rien
+    const score = Math.max(0, far) + side * 2 + mid * .3 + off;
     if (score < top) { top = score; best = e; }
   }
   return best;

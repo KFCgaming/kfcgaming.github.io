@@ -103,7 +103,7 @@ body[data-phase="result"] .side:last-child:not(:has(.stamp)) .pic { animation: a
 
 /* Mode télé : tout grossit avec l'écran, les boutons de jeu disparaissent */
 html:has(body.tv) { font-size: clamp(16px, 1.45vw, 36px); }
-.tv #hand, .tv #bMenu, .tv #nav .chip:not(#bSound):not(#bQuit) { display: none; }
+.tv #hand, .tv #bMenu, .tv #bMic, .tv #nav hr, .tv #nav .chip:not(#bSound):not(#bQuit) { display: none; }
 .tv .bar nav { display: flex; margin-left: auto; position: static; }
 .tv .duel { width: min(100%, 78rem); }
 .tv .stage h2 { max-width: 24ch; }

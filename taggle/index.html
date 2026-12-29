@@ -56,9 +56,9 @@
         </div>
         <button class="btn alt" id="join">Rejoindre</button>
       </div>
-      <div class="duo"><button type="button" class="btn" id="bRooms">Parties publiques</button><button type="button" class="btn" id="bRulesHome">Règles du jeu</button><button type="button" class="btn wide" id="bTv">Mode télé</button></div>
+      <div class="duo"><button type="button" class="btn" id="bRooms">Parties publiques</button><button type="button" class="btn" id="bTv">Mode télé</button></div>
       <p id="homeMsg" class="msg" role="alert"></p>
-      <div class="homefoot"><button type="button" class="chip coins" data-purse data-coins></button><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
+      <div class="homefoot"><button type="button" class="chip coins" data-purse data-coins></button><button type="button" class="chip" id="bRulesHome">Règles</button><button type="button" class="chip" data-theme-open>Couleurs</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
     </form>
 
     <div class="rival right" aria-hidden="true">
@@ -72,21 +72,23 @@
       <strong class="mini">Taggle</strong>
       <span id="info" class="info"></span>
       <button class="chip" id="bCards" hidden>Cartes</button>
+      <button class="chip" id="bMic" hidden>Vocal</button>
       <button class="chip" id="bEmo" aria-label="Émotes" aria-expanded="false" aria-controls="emotes">😜</button>
       <button class="chip" id="bMenu" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav id="nav">
         <button class="chip" id="bVoc">Rejoindre le vocal</button>
  <button class="chip" id="bMute" hidden>Couper mon micro</button>
  <button class="chip" id="bPlayers" hidden>Joueurs</button>
-        
- <button class="chip" data-purse>Points et défis</button>
         <button class="chip" id="bRules">Règles</button>
-        <button class="chip" data-theme-open>Couleurs</button>
+        <button class="chip" data-purse>Points et défis</button>
+ <hr>
+ <button class="chip" data-theme-open>Couleurs</button>
+        <button class="chip" id="bSound" aria-pressed="true">Son</button>
+ <button class="chip" id="bVoice" aria-pressed="false">Lecture vocale</button>
         <button class="chip" data-nsfw>NSFW+</button>
- <button class="chip" id="bSound" aria-pressed="true">Son</button>
-        <button class="chip" id="bVoice" aria-pressed="false">Lecture vocale</button>
-        <button class="chip" id="bEnd" hidden>Terminer</button>
-        <button class="chip" id="bQuit">Quitter</button>
+        <hr>
+        <button class="chip" id="bEnd" hidden>Terminer la partie</button>
+        <button class="chip" id="bQuit">Quitter le salon</button>
       </nav>
       <div id="emotes" class="emotes" role="group" aria-label="Émotes" hidden></div>
     </header>
@@ -94,6 +96,7 @@
     <ul id="rail" class="rail"></ul>
     <main id="stage" class="stage" aria-live="polite"></main>
     <section id="hand" class="hand" aria-label="Tes cartes"></section>
+    <dialog id="dSetup"><div class="dhead"><h2>Régler la partie</h2><button class="chip" data-close>C'est bon</button></div><div id="setup" class="setup"></div></dialog>
   </div>
 
   <div id="wipe" aria-hidden="true"><b></b></div>

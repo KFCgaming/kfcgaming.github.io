@@ -40,27 +40,36 @@ const MODE_INFO = {
   tournoi: "Duels à élimination : une attaque chacun, les autres votent. À partir de 4 joueurs, c'est mieux."
 };
 
+/* Le salon ne montre que l'essentiel : le code, les joueurs et le départ. Les réglages sont dans la fenêtre dSetup. */
 function lobbyView(s) {
   if (tvOn) return tvLobby(s);
-  const teams = s.mode === "equipes";
-  const one = p => `<div class="p">${pic(p)}${esc(p.name)}${badge(p)}${teams && (s.host || p.id === s.me) ? `<br><button class="chip" data-do="team" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d'équipe">Changer</button>` : ""}${s.host && p.id !== s.me ? `<br><button class="chip" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button>` : ""}</div>`;
-  const crew = teams ? [0, 1].map(t => `<section class="team"><h3 class="display">${TEAMS[t]}</h3><div class="crew">${s.players.filter(p => p.team === t).map(one).join("")}</div></section>`).join("") : `<div class="crew">${s.players.map(one).join("")}</div>`;
-  const settings = s.host ? `<div class="setup">
-      ${pills("mode", Object.entries(GAME_MODES), s.mode, "Mode de jeu")}<p>${MODE_INFO[s.mode]}</p>
-      ${pills("speed", Object.entries(SPEEDS).map(([k, v]) => [k, v[0]]), s.speed, "Vitesse")}
-      ${s.mode === "tournoi" ? "" : `<div class="step"><button class="arrow" data-do="less" aria-label="Moins de tours">−</button>${plural(s.rounds, "tour")}<button class="arrow" data-do="more" aria-label="Plus de tours">+</button></div>`}
-      <div class="packs" role="group" aria-label="Packs de phrases">${Object.entries(PACKS).map(([k, p]) => `<button data-do="pack" data-v="${k}" aria-pressed="${s.packs.includes(k)}">${p.nom}</button>`).join("")}</div>
-      <p>Choisis un ou plusieurs packs de phrases, ils se mélangent.</p>
-      <div class="step">Paris entre joueurs<button class="chip" data-do="paris">${s.paris ? "Désactiver" : "Activer"}</button></div>
-      <div class="step">Accents imposés<button class="chip" data-do="tones">${s.tones ? "Désactiver" : "Activer"}</button></div>
-      <div class="step">${s.pub ? "Salon public, visible par tous" : "Salon privé, sur invitation"}<button class="chip" data-do="pub">${s.pub ? "Rendre privé" : "Rendre public"}</button></div>
-    </div>
-    <button class="btn big" data-do="start" ${s.issue ? "disabled" : ""}>${s.issue || "Lancer la partie"}</button>`
-    : `<p><b>${GAME_MODES[s.mode]}</b>, rythme ${SPEEDS[s.speed][0].toLowerCase()}${s.mode === "tournoi" ? "" : `, ${plural(s.rounds, "tour")}`}. Phrases : ${s.packs.map(k => PACKS[k]?.nom).join(", ")}. L'hôte va lancer la partie.</p>`;
-  return `<div class="lobby"><p><b>${s.online ? "Code du salon" : "Ouverture du salon en ligne…"}</b></p><div class="bigcode">${s.code}</div>
-    <div class="row"><button class="btn alt" data-do="copy">${location.protocol === "file:" ? "Copier le code" : "Copier l'invitation"}</button><button class="btn" data-do="rules">Règles du jeu</button><button class="btn" data-do="look">Mon perso</button><button class="btn" data-do="voc">${voc.on ? "Quitter le vocal" : "Rejoindre le vocal"}</button>
-    ${s.host ? `<button class="btn" data-do="bot" ${s.players.length >= MAX ? "disabled" : ""}>Ajouter un bot</button><button class="btn" data-do="custom">Vos phrases${s.custom ? ` (${s.custom})` : ""}</button>` : `<button class="btn" data-do="seat" ${s.spec && s.players.length >= MAX ? "disabled" : ""}>${s.spec ? "Jouer" : "Regarder seulement"}</button>`}</div>
-    ${crew}${s.specs.length ? `<p>Dans le public : ${s.specs.map(p => esc(p.name)).join(", ")}</p>` : ""}${settings}</div>`;
+  const teams = s.mode === "equipes", full = s.players.length >= MAX;
+  const one = p => `<div class="p">${pic(p)}${esc(p.name)}${badge(p)}${p.id === s.me ? `<button class="chip" data-do="look">Modifier</button>` : ""}${teams && (s.host || p.id === s.me) ? `<button class="chip" data-do="team" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d'équipe">Changer</button>` : ""}${s.host && p.id !== s.me ? `<button class="chip" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button>` : ""}</div>`;
+  const free = (n, min) => '<div class="p ghost"><div class="pic"></div>Place libre</div>'.repeat(Math.max(0, min - n));
+  const crew = teams
+    ? [0, 1].map(t => { const m = s.players.filter(p => p.team === t); return `<section class="team"><h3 class="display">${TEAMS[t]}</h3><div class="crew">${m.map(one).join("")}${free(m.length, 2)}</div></section>`; }).join("")
+    : `<div class="crew">${s.players.map(one).join("")}${free(s.players.length, MIN)}</div>`;
+  const extras = [s.paris && "Paris", s.tones && "Accents"].filter(Boolean).join(", ") || "Aucun";
+  const recap = [["Mode", GAME_MODES[s.mode]], ["Rythme", SPEEDS[s.speed][0] + (s.mode === "tournoi" ? "" : `, ${plural(s.rounds, "tour")}`)], ["Phrases", s.packs.map(k => PACKS[k]?.nom).join(", ") + (s.custom ? ` et ${s.custom} à vous` : "")], ["Options", extras], ["Accès", s.pub ? "Public" : "Sur invitation"]];
+  return `<div class="lobby">
+    <section class="ticket"><p><b>${s.online ? "Code du salon" : "Ouverture du salon en ligne…"}</b></p><div class="bigcode">${s.code}</div>
+      <button class="btn alt" data-do="copy">${location.protocol === "file:" ? "Copier le code" : "Copier l'invitation"}</button>
+      <dl class="recap">${recap.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${s.host ? `<button class="btn" data-do="setup">Régler la partie</button>` : ""}
+      <div class="links"><button class="chip" data-do="voc">${voc.on ? "Quitter le vocal" : "Rejoindre le vocal"}</button><button class="chip" data-do="rules">Règles</button></div></section>
+    <section class="lroom"><div class="lhead"><h2>Joueurs</h2><span>${s.players.length} sur ${MAX}</span>${s.host ? `<button class="btn" data-do="bot" ${full ? "disabled" : ""}>Ajouter un bot</button>` : `<button class="btn" data-do="seat" ${s.spec && full ? "disabled" : ""}>${s.spec ? "Jouer" : "Regarder seulement"}</button>`}</div>
+      ${crew}${s.specs.length ? `<p>Dans le public : ${s.specs.map(p => esc(p.name)).join(", ")}</p>` : ""}</section>
+    ${s.host ? `<button class="btn big" data-do="start" ${s.issue ? "disabled" : ""}>${s.issue || "Lancer la partie"}</button>` : `<p class="waiting"><b>L'hôte va lancer la partie.</b></p>`}</div>`;
+}
+/* Réglages de l'hôte */
+function setupView(s) {
+  const flip = (what, on, title, text) => `<button class="switch" role="switch" data-do="${what}" aria-checked="${!!on}"><span><b>${title}</b>${text}</span><i></i></button>`;
+  return `<section><h3>Mode de jeu</h3>${pills("mode", Object.entries(GAME_MODES), s.mode, "Mode de jeu")}<p>${MODE_INFO[s.mode]}</p></section>
+    <section><h3>Rythme</h3>${pills("speed", Object.entries(SPEEDS).map(([k, v]) => [k, v[0]]), s.speed, "Vitesse")}
+      ${s.mode === "tournoi" ? "" : `<div class="step"><button class="arrow" data-do="less" aria-label="Moins de tours">−</button>${plural(s.rounds, "tour")}<button class="arrow" data-do="more" aria-label="Plus de tours">+</button></div>`}</section>
+    <section><h3>Phrases</h3><div class="packs" role="group" aria-label="Packs de phrases">${Object.entries(PACKS).map(([k, p]) => `<button data-do="pack" data-v="${k}" aria-pressed="${s.packs.includes(k)}">${p.nom}</button>`).join("")}</div>
+      <p>Les packs choisis se mélangent.</p><button class="btn" data-do="custom">Vos phrases${s.custom ? ` (${s.custom})` : ""}</button></section>
+    <section><h3>Options</h3>${flip("paris", s.paris, "Paris", "Ceux qui attendent misent leurs points.")}${flip("tones", s.tones, "Accents imposés", "Certaines phrases se disent avec un ton.")}${flip("pub", s.pub, "Salon public", "Visible dans les parties publiques.")}</section>`;
 }
 function endView(s) {
   const r = ranking(s), cup = s.mode === "tournoi";
@@ -70,9 +79,9 @@ function endView(s) {
     ${s.mode === "equipes" ? `<div class="versus-score">${[0, 1].map(t => `<p><b>${TEAMS[t]}</b><span class="display">${fmt(teamScore(s.players, t).r)}</span></p>`).join("")}</div>` : ""}
     <div class="podium">${slots.map(([p, h, n]) => `<div class="${p === r[0] ? "first" : ""}">${pic(p, p === r[0] ? "talk" : "")}${esc(p.name)}<div class="block" style="--h:${h}px">${cup ? n : fmt(ratio(p))}</div></div>`).join("")}</div>
     <div class="row"><button class="btn alt" data-do="share">Partager le podium</button>${s.host ? `<button class="btn" data-do="again">Rejouer</button>` : ""}</div>
-    ${gainView(s)}
-    <ul class="titles">${r.map((p, i) => `<li style="--n:${i}">${pic(p)}<span><b>${esc(s.titles[p.id] || "")}</b>${esc(p.name)}</span></li>`).join("")}</ul>
-    <table class="scores"><thead><tr><th>Joueur</th><th>Taggles</th><th>Super</th><th>Ratio</th></tr></thead><tbody>${r.map((p, i) => `<tr><td>${i + 1}. ${esc(p.name)}</td><td>${p.got} / ${p.max}</td><td>${p.sup}</td><td><b>${fmt(ratio(p))}</b></td></tr>`).join("")}</tbody></table>
+    <div class="endcols">
+    
+    <table class="scores"><thead><tr><th>Joueur</th><th>Taggles</th><th>Super</th><th>Ratio</th></tr></thead><tbody>${r.map((p, i) => `<tr><td><div class="rank">${pic(p)}<span><b>${i + 1}. ${esc(p.name)}</b>${esc(s.titles[p.id] || "")}</span></div></td><td>${p.got} / ${p.max}</td><td>${p.sup}</td><td><b>${fmt(ratio(p))}</b></td></tr>`).join("")}</tbody></table>${gainView(s)}</div>
     ${s.best ? `<div><p><b>La réplique de la partie, par ${esc(s.best.by)}</b></p><p>« ${esc(s.best.l1)} »</p><p class="display" style="font-size:1.5rem;margin-top:.5rem;max-width:26ch">« ${esc(s.best.l2)} »</p></div>` : ""}
     ${s.host ? "" : `<p>L'hôte peut relancer une partie.${s.spec ? " Tu pourras alors jouer." : ""}</p>`}`;
 }
@@ -94,6 +103,8 @@ function render() {
   $("info").textContent = !playing ? (s.phase === "end" ? "Partie terminée" : "") : cup ? s.stage + (s.m ? `, ${find(s.m.a).name} ${s.m.s[0]} - ${s.m.s[1]} ${find(s.m.b).name}` : "") : `Tour ${s.round} sur ${s.rounds}, duel ${Math.min(s.duel + 1, s.duels)} sur ${s.duels}`;
   $("bCards").hidden = !playing || !s.hand; $("bEnd").hidden = !(playing && s.host); $("time").hidden = $("rail").hidden = !playing;
   $("bEmo").hidden = s.spec; $("bPlayers").hidden = !(s.host && s.phase !== "lobby");
+  $("bMic").hidden = s.phase === "lobby" || s.spec && voc.on;
+  $("bMic").textContent = !voc.on ? "Vocal" : voc.mute ? "Micro coupé" : "Micro allumé";
   $("bVoc").textContent = voc.on ? "Quitter le vocal" : "Rejoindre le vocal";
   $("bMute").hidden = !voc.on || s.spec; $("bMute").textContent = voc.mute ? "Rallumer mon micro" : "Couper mon micro";
   put("allCards", playing ? cards(s.hand, "a", false) + cards(s.hand, "b", false) : "");
@@ -132,7 +143,7 @@ function render() {
     <button class="btn yes" data-do="yes" ${s.myVote !== undefined ? `aria-pressed="${s.myVote}"` : ""}>Taggle !</button>
     <button class="btn big" data-do="no" ${s.myVote !== undefined ? `aria-pressed="${!s.myVote}"` : ""}>Pas convaincu</button></div>`;
   if (s.spec && playing) hand = `<div class="reacts" role="group" aria-label="Réagir">${REACTS.map((r, i) => `<button data-do="react" data-i="${i}" aria-label="Réagir ${r}">${r}</button>`).join("")}</div>`;
-  put("stage", stage); put("hand", hand); drawEmotes();
+  put("setup", s.host && s.phase === "lobby" ? setupView(s) : ""); put("stage", stage); put("hand", hand); drawEmotes();
 }
 
 function showReact(i) {

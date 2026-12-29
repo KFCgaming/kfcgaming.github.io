@@ -176,7 +176,7 @@ $("home").addEventListener("pointermove", e => {
 
 function onPhase() {
   const mine = V.phase === "pick" || V.phase === "attack" ? V.me === V.atk : V.phase === "reply" ? V.me === V.def : V.canVote;
-  $("dCards").close();
+  $("dCards").close(); if (V.phase !== "lobby") $("dSetup").close();
   if (V.phase !== "lobby") $("dPerso").close();
   if (V.phase !== "lobby") scrollTo({ top: 0, behavior: "smooth" });
   if (V.phase === "deal") [0, .08, .16].forEach(t => tone(420, t, .06, "triangle", .1, 260));
@@ -261,6 +261,7 @@ $("game").addEventListener("click", e => {
     case "say": return send({ t: "say", c: +x.c, i: +x.i });
     case "react": return send({ t: "react", i: +x.i });
     case "rules": return openRules();
+    case "setup": $("dSetup").showModal(); $("dSetup").scrollTop = 0; return;
     case "stake": return setStake(+x.v);
     case "bet": return placeBet(x.v);
     case "voc": return vocToggle();
@@ -283,6 +284,7 @@ $("bQuit").onclick = () => {
 };
 $("bVoc").onclick = vocToggle;
 $("bMute").onclick = vocMute;
+$("bMic").onclick = () => { if (voc.on) vocMute(); else vocToggle(); };
 $("bPlayers").onclick = () => $("dPlayers").showModal();
 $("playerList").onclick = e => {
   const b = e.target.closest("[data-kick]");

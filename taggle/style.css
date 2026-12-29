@@ -430,3 +430,51 @@ body[data-phase="vote"] .aloud { background: var(--ink); color: var(--paper); }
 .emotes { position: absolute; top: calc(100% + .4rem); right: 0; width: min(100%, 380px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; padding: .5rem; border-radius: 1.4rem; background: var(--ink); }
 .emotes button { min-height: 48px; padding: 0; font-size: 1.7rem; line-height: 1; border-radius: 1rem; background: none; }
 .emotes button:hover { background: #ffffff2e; }
+
+/* Salon : les joueurs à gauche, le code et le départ à droite */
+.lobby { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; width: 100%; }
+.lobby h2 { font-size: 2rem; }
+.ticket { display: grid; gap: 1rem; width: min(100%, 420px); padding: 1.5rem; border-radius: 2rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ticket .bigcode { font-size: 4.3rem; line-height: 1; }
+.recap { margin: 0; display: grid; gap: .45rem; text-align: left; }
+.recap div { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: .8rem; }
+.recap dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.lroom { display: grid; gap: 1.6rem; width: 100%; }
+.lhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; }
+.lhead span { font-weight: 700; }
+.crew .p .chip { display: block; margin: .4rem auto 0; }
+.crew { align-items: start; }
+.ghost { opacity: .75; }
+.ghost .pic { aspect-ratio: 1; border-radius: 50%; border: 3px dashed color-mix(in srgb, currentColor 40%, transparent); }
+.tvlobby { display: grid; gap: 1.5rem; justify-items: center; }
+@media (min-width: 901px) and (min-height: 501px) {
+  .lobby { display: grid; grid-template: "salle ticket" auto "salle go" 1fr / minmax(0, 1fr) 370px; gap: 1rem 3.5rem; align-items: start; width: min(100%, 1120px); }
+  .lroom { grid-area: salle; }
+  .ticket { grid-area: ticket; width: 100%; }
+  .lobby > [data-do="start"], .waiting { grid-area: go; width: 100%; }
+  .lobby > [data-do="start"] { padding-block: 1.1em; }
+  .lhead { justify-content: flex-start; }
+  .lhead .btn { margin-left: auto; }
+  .lroom .crew { justify-content: flex-start; gap: 1.6rem 1.4rem; }
+  .team { justify-items: start; }
+}
+/* Réglages */
+.setup { width: 100%; gap: 1.6rem; justify-items: stretch; }
+.setup section { display: grid; gap: .7rem; justify-items: start; }
+.setup h3 { font-size: 1.15rem; }
+.setup p { margin: 0; }
+.setup .packs { justify-content: flex-start; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: .6rem 0; text-align: left; background: none; }
+.switch b { display: block; }
+.switch i { flex: none; width: 54px; height: 32px; border-radius: 99px; padding: 4px; background: color-mix(in srgb, currentColor 26%, transparent); transition: background-color .2s; }
+.switch i::before { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .25s var(--spring); }
+.switch[aria-checked="true"] i { background: var(--cobalt); }
+.switch[aria-checked="true"] i::before { transform: translateX(22px); }
+/* Fin : classement et points côte à côte */
+.endcols { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2rem 3rem; width: min(100%, 1120px); }
+.endcols .scores { flex: 1 1 480px; min-width: 0; }
+.endcols .gain { flex: 0 1 340px; }
+.rank { display: flex; align-items: center; gap: .7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.rank .pic { width: 42px; flex: none; }
+.rank b { display: block; }
