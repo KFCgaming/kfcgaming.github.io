@@ -139,13 +139,13 @@ function receive(s) {
   seenPhase = key;
   $("home").hidden = true; $("game").hidden = false;
   document.body.dataset.phase = s.phase;
-  earn(s);
+  earn(s); settle(s);
   render();
   vocSync();
   arrivals(s);
   if (fresh) onPhase();
   // Un perso changé sur l'écran de fin est envoyé au retour dans le salon.
-  if (back && s.players.some(p => p.id === s.me)) send({ t: "look", av });
+  if (back && s.players.some(p => p.id === s.me)) { send({ t: "look", av }); shareBadge(); }
 }
 /* ---------- Animations (le reste est dans anim.css) ---------- */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -261,6 +261,8 @@ $("game").addEventListener("click", e => {
     case "say": return send({ t: "say", c: +x.c, i: +x.i });
     case "react": return send({ t: "react", i: +x.i });
     case "rules": return openRules();
+    case "stake": return setStake(+x.v);
+    case "bet": return placeBet(x.v);
     case "voc": return vocToggle();
     case "share": return sharePodium();
     default: send({ t: x.do, id: x.id, v: x.v });

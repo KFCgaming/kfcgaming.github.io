@@ -401,3 +401,32 @@ body[data-phase="vote"] .aloud { background: var(--ink); color: var(--paper); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   #fx.go { animation-duration: 4.6s !important; }
 }
+
+/* Paris, packs, niveaux, coffres, émotes et télé */
+.duo .wide { grid-column: 1 / -1; }
+.badge { display: block; font-size: .78rem; font-weight: 600; line-height: 1.2; }
+.packs, .tpick { display: flex; flex-wrap: wrap; gap: .4rem; }
+.packs { justify-content: center; }
+.packs button, .tpick button { min-height: 44px; padding: .4em 1em; border-radius: 99px; font-weight: 700; background: color-mix(in srgb, currentColor 10%, transparent); }
+:is(.packs, .tpick) [aria-pressed="true"] { background: var(--sun); color: var(--ink); }
+.lvl { width: 100%; }
+.lvl i { display: block; }
+.bets { display: grid; gap: .6rem; width: min(100%, 560px); text-align: center; }
+.bets .modes { margin: 0; }
+.bets .modes button { min-height: 44px; }
+.betrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.betrow .btn { padding: .6em .4em; line-height: 1.15; }
+.betrow small { display: block; font-weight: 600; }
+.chestbox { position: relative; display: grid; place-items: center; min-height: 330px; text-align: center; }
+.chestbox > * { grid-area: 1 / 1; }
+.chest { width: 190px; animation: coffre 1.1s both; }
+.prize { display: grid; gap: .7rem; justify-items: center; animation: say .5s 1s var(--spring) both; }
+.prize p { margin: 0; }
+.prize h3 { font-size: 1.7rem; }
+.prizeface { width: 150px; }
+@keyframes coffre { 0%, 20%, 40%, 60% { transform: rotate(-5deg); opacity: 1; } 10%, 30%, 50% { transform: rotate(5deg); } 78% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; visibility: hidden; } }
+.gap-top { margin-top: 1.6rem; }
+.bar { position: relative; z-index: 12; }
+.emotes { position: absolute; top: calc(100% + .4rem); right: 0; width: min(100%, 380px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; padding: .5rem; border-radius: 1.4rem; background: var(--ink); }
+.emotes button { min-height: 48px; padding: 0; font-size: 1.7rem; line-height: 1; border-radius: 1rem; background: none; }
+.emotes button:hover { background: #ffffff2e; }

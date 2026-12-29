@@ -25,12 +25,12 @@ function duel(a, d) {
   return `<div class="duel">
     <div class="side ${ph !== "reply" ? "still" : ""}">
       ${V.l1 ? `<p class="bubble">${esc(V.l1)}${ton(V.a1)}</p>` : `<p class="bubble wait"><span class="dots">Cherche ses mots</span></p>`}
-      ${pic(a, ph === "attack" ? "talk" : done && yes.length ? "shut" : "")}<p class="tag">${esc(a.name)}</p>
+      ${pic(a, ph === "attack" ? "talk" : done && yes.length ? "shut" : "")}<p class="tag">${esc(a.name)}${badge(a)}</p>
     </div>
     <div class="side ${done ? "still" : ""}">
       ${V.l2 ? `<p class="bubble">${esc(V.l2)}${ton(V.a2)}</p>` : `<p class="bubble wait">${ph === "reply" ? '<span class="dots">Prépare sa réplique</span>' : "Attend l'attaque"}</p>`}
       ${stamps ? `<div class="stamps">${stamps}</div>` : ""}
-      ${pic(d, ph === "reply" ? "talk" : "")}<p class="tag">${esc(d.name)}</p>
+      ${pic(d, ph === "reply" ? "talk" : "")}<p class="tag">${esc(d.name)}${badge(d)}</p>
     </div></div>`;
 }
 const pills = (what, list, cur, label) => `<div class="modes" role="group" aria-label="${label}">${list.map(([k, n]) => `<button data-do="${what}" data-v="${k}" aria-pressed="${k === cur}">${n}</button>`).join("")}</div>`;
@@ -41,18 +41,22 @@ const MODE_INFO = {
 };
 
 function lobbyView(s) {
+  if (tvOn) return tvLobby(s);
   const teams = s.mode === "equipes";
-  const one = p => `<div class="p">${pic(p)}${esc(p.name)}${teams && (s.host || p.id === s.me) ? `<br><button class="chip" data-do="team" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d'équipe">Changer</button>` : ""}${s.host && p.id !== s.me ? `<br><button class="chip" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button>` : ""}</div>`;
+  const one = p => `<div class="p">${pic(p)}${esc(p.name)}${badge(p)}${teams && (s.host || p.id === s.me) ? `<br><button class="chip" data-do="team" data-id="${p.id}" aria-label="Changer ${esc(p.name)} d'équipe">Changer</button>` : ""}${s.host && p.id !== s.me ? `<br><button class="chip" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button>` : ""}</div>`;
   const crew = teams ? [0, 1].map(t => `<section class="team"><h3 class="display">${TEAMS[t]}</h3><div class="crew">${s.players.filter(p => p.team === t).map(one).join("")}</div></section>`).join("") : `<div class="crew">${s.players.map(one).join("")}</div>`;
   const settings = s.host ? `<div class="setup">
       ${pills("mode", Object.entries(GAME_MODES), s.mode, "Mode de jeu")}<p>${MODE_INFO[s.mode]}</p>
       ${pills("speed", Object.entries(SPEEDS).map(([k, v]) => [k, v[0]]), s.speed, "Vitesse")}
       ${s.mode === "tournoi" ? "" : `<div class="step"><button class="arrow" data-do="less" aria-label="Moins de tours">−</button>${plural(s.rounds, "tour")}<button class="arrow" data-do="more" aria-label="Plus de tours">+</button></div>`}
+      <div class="packs" role="group" aria-label="Packs de phrases">${Object.entries(PACKS).map(([k, p]) => `<button data-do="pack" data-v="${k}" aria-pressed="${s.packs.includes(k)}">${p.nom}</button>`).join("")}</div>
+      <p>Choisis un ou plusieurs packs de phrases, ils se mélangent.</p>
+      <div class="step">Paris entre joueurs<button class="chip" data-do="paris">${s.paris ? "Désactiver" : "Activer"}</button></div>
       <div class="step">Accents imposés<button class="chip" data-do="tones">${s.tones ? "Désactiver" : "Activer"}</button></div>
       <div class="step">${s.pub ? "Salon public, visible par tous" : "Salon privé, sur invitation"}<button class="chip" data-do="pub">${s.pub ? "Rendre privé" : "Rendre public"}</button></div>
     </div>
     <button class="btn big" data-do="start" ${s.issue ? "disabled" : ""}>${s.issue || "Lancer la partie"}</button>`
-    : `<p><b>${GAME_MODES[s.mode]}</b>, rythme ${SPEEDS[s.speed][0].toLowerCase()}${s.mode === "tournoi" ? "" : `, ${plural(s.rounds, "tour")}`}. L'hôte va lancer la partie.</p>`;
+    : `<p><b>${GAME_MODES[s.mode]}</b>, rythme ${SPEEDS[s.speed][0].toLowerCase()}${s.mode === "tournoi" ? "" : `, ${plural(s.rounds, "tour")}`}. Phrases : ${s.packs.map(k => PACKS[k]?.nom).join(", ")}. L'hôte va lancer la partie.</p>`;
   return `<div class="lobby"><p><b>${s.online ? "Code du salon" : "Ouverture du salon en ligne…"}</b></p><div class="bigcode">${s.code}</div>
     <div class="row"><button class="btn alt" data-do="copy">${location.protocol === "file:" ? "Copier le code" : "Copier l'invitation"}</button><button class="btn" data-do="rules">Règles du jeu</button><button class="btn" data-do="look">Mon perso</button><button class="btn" data-do="voc">${voc.on ? "Quitter le vocal" : "Rejoindre le vocal"}</button>
     ${s.host ? `<button class="btn" data-do="bot" ${s.players.length >= MAX ? "disabled" : ""}>Ajouter un bot</button><button class="btn" data-do="custom">Vos phrases${s.custom ? ` (${s.custom})` : ""}</button>` : `<button class="btn" data-do="seat" ${s.spec && s.players.length >= MAX ? "disabled" : ""}>${s.spec ? "Jouer" : "Regarder seulement"}</button>`}</div>
@@ -89,7 +93,7 @@ function render() {
   const playing = !["lobby", "end"].includes(s.phase), cup = s.mode === "tournoi";
   $("info").textContent = !playing ? (s.phase === "end" ? "Partie terminée" : "") : cup ? s.stage + (s.m ? `, ${find(s.m.a).name} ${s.m.s[0]} - ${s.m.s[1]} ${find(s.m.b).name}` : "") : `Tour ${s.round} sur ${s.rounds}, duel ${Math.min(s.duel + 1, s.duels)} sur ${s.duels}`;
   $("bCards").hidden = !playing || !s.hand; $("bEnd").hidden = !(playing && s.host); $("time").hidden = $("rail").hidden = !playing;
-  $("bPlayers").hidden = !(s.host && s.phase !== "lobby");
+  $("bEmo").hidden = s.spec; $("bPlayers").hidden = !(s.host && s.phase !== "lobby");
   $("bVoc").textContent = voc.on ? "Quitter le vocal" : "Rejoindre le vocal";
   $("bMute").hidden = !voc.on || s.spec; $("bMute").textContent = voc.mute ? "Rallumer mon micro" : "Couper mon micro";
   put("allCards", playing ? cards(s.hand, "a", false) + cards(s.hand, "b", false) : "");
@@ -119,15 +123,16 @@ function render() {
     if (s.phase === "attack" && s.me === s.atk) { stage = `<h2>Détruis ${esc(d.name)}</h2><p>Choisis ta phrase, puis dis-la à voix haute, les yeux dans les yeux.</p>`; hand = cards(s.hand, "a", true); }
     if (s.phase === "reply" && s.me === s.def) { stage = `<p class="bubble" style="font-size:clamp(1.3rem,3vw,2.1rem);line-height:1.2">${esc(s.l1)}</p><div data-who="${a.id}" style="width:110px">${face(a.av)}</div><h2>Réponds à ${esc(a.name)}</h2>`; hand = cards(s.hand, "b", true); }
     if (s.phase === "reply" && s.me === s.atk) stage = `<p class="aloud">${s.a1 ? `Dis-la ${esc(s.a1)} !` : "Dis-la à voix haute !"}</p>` + stage;
-    if (s.phase === "result") stage += `<h2>${n ? `${plural(n, "Taggle")} pour ${esc(d.name)}` : "Silence dans la salle"}</h2>`;
+    if (s.phase === "result") stage += `<h2>${n ? `${plural(n, "Taggle")} pour ${esc(d.name)}` : "Silence dans la salle"}</h2>${betResults(s)}`;
   }
+  if (s.canBet) hand = betView(s);
   // Pendant le vote, la zone du bas change seule pour ne pas rejouer l'animation du duel.
   if (s.phase === "vote" && s.me === s.def) hand = `<p class="aloud">${s.a2 ? `Dis-la ${esc(s.a2)}, la salle te juge !` : "Dis-la à voix haute, la salle te juge !"}</p>`;
   else if (s.canVote) hand = `<div class="votes">
     <button class="btn yes" data-do="yes" ${s.myVote !== undefined ? `aria-pressed="${s.myVote}"` : ""}>Taggle !</button>
     <button class="btn big" data-do="no" ${s.myVote !== undefined ? `aria-pressed="${!s.myVote}"` : ""}>Pas convaincu</button></div>`;
   if (s.spec && playing) hand = `<div class="reacts" role="group" aria-label="Réagir">${REACTS.map((r, i) => `<button data-do="react" data-i="${i}" aria-label="Réagir ${r}">${r}</button>`).join("")}</div>`;
-  put("stage", stage); put("hand", hand);
+  put("stage", stage); put("hand", hand); drawEmotes();
 }
 
 function showReact(i) {

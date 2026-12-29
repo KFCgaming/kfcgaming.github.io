@@ -4,13 +4,13 @@
    IMPORTANT : ajoute toujours à la FIN d'une liste, sinon les achats des joueurs se décalent. Prix 0 = offert. */
 
 /* ---------- Porte-monnaie (gardé sur l'appareil, comme le perso) ---------- */
-const purse = { coins: 150, own: [], done: [], games: [], stats: {}, day: "" };
+const purse = { coins: 150, own: [], done: [], games: [], stats: {}, day: "", title: "", bet: "" };
 try {
   const saved = JSON.parse(localStorage.tagglePurse || "{}");
   if (Number.isFinite(saved.coins)) purse.coins = Math.max(0, Math.floor(saved.coins));
   for (const k of ["own", "done", "games"]) if (Array.isArray(saved[k])) purse[k] = saved[k].filter(x => typeof x === "string");
   if (saved.stats && typeof saved.stats === "object") for (const k in saved.stats) if (Number.isFinite(saved.stats[k])) purse.stats[k] = saved.stats[k];
-  purse.day = String(saved.day || "");
+  purse.day = String(saved.day || ""); purse.title = String(saved.title || ""); purse.bet = String(saved.bet || "");
 } catch { /* sauvegarde illisible : on repart avec le cadeau de départ */ }
 const savePurse = () => { localStorage.tagglePurse = JSON.stringify(purse); };
 

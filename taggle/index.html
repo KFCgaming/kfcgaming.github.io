@@ -56,7 +56,7 @@
         </div>
         <button class="btn alt" id="join">Rejoindre</button>
       </div>
-      <div class="duo"><button type="button" class="btn" id="bRooms">Parties publiques</button><button type="button" class="btn" id="bRulesHome">Règles du jeu</button></div>
+      <div class="duo"><button type="button" class="btn" id="bRooms">Parties publiques</button><button type="button" class="btn" id="bRulesHome">Règles du jeu</button><button type="button" class="btn wide" id="bTv">Mode télé</button></div>
       <p id="homeMsg" class="msg" role="alert"></p>
       <div class="homefoot"><button type="button" class="chip coins" data-purse data-coins></button><button type="button" class="chip" data-theme-open>Couleurs du jeu</button><button type="button" class="chip" id="bInstall" hidden>Installer l'appli</button><small>Humour cru, à jouer entre adultes.</small></div>
     </form>
@@ -71,7 +71,8 @@
     <header class="bar">
       <strong class="mini">Taggle</strong>
       <span id="info" class="info"></span>
-      <button class="chip" id="bCards" hidden>Mes cartes</button>
+      <button class="chip" id="bCards" hidden>Cartes</button>
+      <button class="chip" id="bEmo" aria-label="Émotes" aria-expanded="false" aria-controls="emotes">😜</button>
       <button class="chip" id="bMenu" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav id="nav">
         <button class="chip" id="bVoc">Rejoindre le vocal</button>
@@ -87,6 +88,7 @@
         <button class="chip" id="bEnd" hidden>Terminer</button>
         <button class="chip" id="bQuit">Quitter</button>
       </nav>
+      <div id="emotes" class="emotes" role="group" aria-label="Émotes" hidden></div>
     </header>
     <div id="time" class="time" hidden><i></i><b></b></div>
     <ul id="rail" class="rail"></ul>
@@ -115,6 +117,9 @@
     <p><b>Accents imposés.</b> Certaines phrases indiquent comment les dire : en chuchotant, comme un robot… Joue le jeu, la salle te juge là-dessus aussi.</p>
     <p><b>Équipes.</b> On attaque toujours l'équipe d'en face. Le meilleur ratio d'équipe gagne.</p>
     <p><b>Tournoi.</b> Dans chaque match, chacun attaque une fois et les autres votent. Celui qui reçoit le plus de Taggles passe. En cas d'égalité, on refait une manche, puis c'est pile ou face.</p>
+    <p><b>Paris.</b> Pendant l'attaque et la réplique, ceux qui attendent misent leurs points : Bide (moins de la moitié des Taggles), Ça passe (la moitié ou plus) ou Super-Taggle (tous). Ton propre vote ne compte pas dans ton pari.</p>
+    <p><b>Émotes.</b> Le bouton 😜 fait danser, pleurer ou râler ton perso devant tout le monde.</p>
+    <p><b>Mode télé.</b> Ouvre le jeu sur le grand écran, clique sur « Mode télé » et entre le code du salon. Chacun joue sur son téléphone.</p>
     <p><b>Points.</b> Chaque partie terminée rapporte des points, à dépenser en cosmétiques pour ton perso.</p>
     <p><b>Manette.</b> Branche une manette Xbox ou PlayStation et appuie sur un bouton. Stick ou croix pour bouger, A ou ✕ pour valider, B ou ○ pour revenir.</p>
     <p>Ces temps sont ceux du rythme Normal. L'hôte peut choisir Rapide ou Tranquille.</p>
@@ -144,6 +149,27 @@
     <div id="purseBox" class="purse"></div>
   </dialog>
 
+  <dialog id="dTv">
+    <div class="dhead"><h2>Mode télé</h2><button class="chip" data-close>Fermer</button></div>
+    <p>Crée d'abord un salon sur un téléphone, puis entre son code ici. Cet écran affichera la partie en grand, et chacun jouera sur son téléphone.</p>
+    <form id="tvForm" autocomplete="off"><label for="tvCode">Code du salon</label><input id="tvCode" class="code" maxlength="4" placeholder="ABCD"><p id="tvMsg" class="msg" role="alert"></p><button class="btn alt">Afficher la partie</button></form>
+  </dialog>
+
+  <dialog id="dChest">
+    <div class="dhead"><h2>Coffre surprise</h2><button class="chip coins" data-coins disabled></button><button class="chip" data-close>Fermer</button></div>
+    <div id="chestBox" class="chestbox" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="dSave">
+    <div class="dhead"><h2>Code de sauvegarde</h2><button class="chip" data-close>Fermer</button></div>
+    <p>Ce code contient tes points, tes achats, tes défis et ton perso tels qu'ils sont maintenant. Refais-en un quand tu as progressé.</p>
+    <label for="saveOut">Ton code</label><textarea id="saveOut" rows="4" readonly></textarea>
+    <button class="btn alt" id="copySave">Copier mon code</button>
+    <label for="saveIn" class="gap-top">Tu as déjà un code ?</label><textarea id="saveIn" rows="4" placeholder="TAGGLE."></textarea>
+    <p id="saveMsg" class="msg" role="alert"></p>
+    <button class="btn" id="useSave">Retrouver ma progression</button>
+  </dialog>
+
   <dialog id="dTheme">
     <div class="dhead"><h2>Couleurs</h2><button class="chip" data-close>Fermer</button></div>
     <div id="modes" class="modes" role="group" aria-label="Luminosité"></div>
@@ -160,6 +186,7 @@
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="phrases.js"></script>
+  <script src="packs.js"></script>
   <script src="cosmetiques.js"></script>
   <script src="perso.js"></script>
   <script src="partie.js"></script>
@@ -168,6 +195,7 @@
   <script src="sons.js"></script>
   <script src="game.js"></script>
   <script src="boutique.js"></script>
+  <script src="extras.js"></script>
   <script src="manette.js"></script>
 </body>
 </html>

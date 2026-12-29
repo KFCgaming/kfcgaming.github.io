@@ -184,3 +184,10 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .editor { grid-template: minmax(0, 1fr) / 130px minmax(0, 1fr); }
   .pside { grid-template-columns: 1fr; align-content: start; }
 }
+
+@media (max-width: 700px), (max-height: 500px) {
+  .tag .badge { display: none; }
+  .crew .badge { font-size: .74rem; }
+  #hand:has(.bets) { position: sticky; bottom: 0; z-index: 7; background: var(--bg); padding: .4rem 0 max(.3rem, env(safe-area-inset-bottom)); }
+  .bets { gap: .4rem; font-size: .95rem; }
+}

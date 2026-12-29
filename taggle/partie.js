@@ -46,9 +46,9 @@ function host(name, av) {
   G = {
     code: newCode(), nextCode: newCode(), online: false, pub: false, boss: "p1", mode: "libre", speed: "normal", tones: true,
     phase: "lobby", players: [], specs: [], bans: [], next: 1, rounds: 3, round: 1, duel: 0, seq: 0, votes: {}, ready: {},
-    custom: { a: [], b: [] }, decks: {}, total: 0, deadline: 0, grace: 0, best: null, tour: null, m: null, titles: {}, champ: null
+    packs: ["classique"], paris: true, bets: {}, custom: { a: [], b: [] }, decks: {}, total: 0, deadline: 0, grace: 0, best: null, tour: null, m: null, titles: {}, champ: null
   };
-  addPlayer(name, av, { key: myKey, dev: myDevice });
+  addPlayer(name, av, { key: myKey, dev: myDevice, badge: myBadge() });
   openPeer();
   push();
 }
@@ -92,8 +92,8 @@ function welcome(conn, m) {
   if (dev && G.bans.includes(dev)) { conn.send({ t: "no", why: "L'hôte t'a exclu de ce salon." }); return null; }
   let p = key && everyone().find(x => x.key === key);
   if (p) Object.assign(p, { conn, on: true, out: false, mic: false });
-  else if (!m.watch && G.phase === "lobby" && G.players.length < MAX) p = addPlayer(m.name, m.av, { conn, key, dev });
-  else if (G.specs.length < 20) G.specs.push(p = person(m.name, m.av, { conn, key, dev, spec: true, late: G.phase !== "lobby" }));
+  else if (!m.watch && G.phase === "lobby" && G.players.length < MAX) p = addPlayer(m.name, m.av, { conn, key, dev, badge: cleanBadge(m.badge) });
+  else if (G.specs.length < 20) G.specs.push(p = person(m.name, m.av, { conn, key, dev, badge: cleanBadge(m.badge), tv: !!m.tv, spec: true, late: !m.tv && G.phase !== "lobby" }));
   else { conn.send({ t: "no", why: "Le salon est complet." }); return null; }
   push();
   return p.id;
@@ -110,11 +110,13 @@ function viewFor(p) {
     atk: G.atk, def: G.def, l1: G.l1, l2: G.l2, a1: G.a1, a2: G.a2, sup: G.sup, m: G.m, stage: G.tour ? G.tour.name : "",
     best: end ? G.best : null, titles: end ? G.titles : {}, champ: end ? G.champ : null, issue: issue(),
     me: p.id, spec: !!p.spec, host: p.id === G.boss, heir: h ? h.id : null, hand: p.hand, custom: G.custom.a.length + G.custom.b.length,
+    packs: G.packs, paris: G.paris, canBet: ["attack", "reply"].includes(G.phase) && bettors().includes(p), myBet: G.bets[p.id] || null,
+    bets: G.phase === "result" ? Object.entries(G.bets).map(([id, b]) => ({ id, ...b })) : null,
     canVote: G.phase === "vote" && voters().includes(p), myVote: G.votes[p.id], ready: !!G.ready[p.id], targets: G.phase === "pick" ? targets().map(x => x.id) : [],
     mics: everyone().filter(x => x.mic).map(pid),
     specs: G.specs.map(x => ({ id: x.id, name: x.name })),
     players: G.players.map(x => ({
-      id: x.id, name: x.name, av: x.av, bot: x.bot, on: x.on, out: x.out, mic: x.mic && pid(x), team: x.team, got: x.got, max: x.max, sup: x.sup, lvl: x.lvl,
+      id: x.id, name: x.name, av: x.av, badge: x.badge, bot: x.bot, on: x.on, out: x.out, mic: x.mic && pid(x), team: x.team, got: x.got, max: x.max, sup: x.sup, lvl: x.lvl,
       voted: x.id in G.votes, vote: G.phase === "result" ? !!G.votes[x.id] : null
     }))
   };
@@ -132,6 +134,8 @@ function push() {
 /* ---------- Déroulement ---------- */
 const targets = () => live().filter(p => p.id !== G.atk && (G.mode !== "equipes" || p.team !== byId(G.atk).team));
 const voters = () => live().filter(p => p.id !== G.def && (G.mode !== "tournoi" || p.id !== G.atk));
+// L'attaquant ne parie pas, et il faut au moins un autre votant pour que le résultat lui échappe.
+const bettors = () => G.paris && voters().length > 1 ? voters().filter(p => p.id !== G.atk) : [];
 // En équipes, un nombre pair de duels : chaque camp réplique autant que l'autre.
 const duels = () => { const n = live().length; return G.mode === "equipes" ? n + n % 2 : n; };
 function issue() {
@@ -149,7 +153,7 @@ function phase(name, secs) {
 const timed = name => phase(name, SECS[name] * SPEEDS[G.speed][1]);
 function draw(type, hand) {
   for (;;) {
-    if (!G.decks[type] || !G.decks[type].length) G.decks[type] = shuffle([...new Set([...(type === "a" ? PHRASES.reflexions : PHRASES.repliques), ...G.custom[type]])]);
+    if (!G.decks[type] || !G.decks[type].length) G.decks[type] = shuffle([...new Set([...G.packs.flatMap(k => PACKS[k][type]), ...G.custom[type]])]);
     const t = G.decks[type].pop();
     if (!hand.has(t)) { hand.add(t); return { t, u: false, ac: G.tones && Math.random() < .22 ? pickOne(TONES) : "" }; }
   }
@@ -158,7 +162,7 @@ function dealTo(p, type) {
   const n = Math.max(1, Math.round(G.players.length / 3)), seen = new Set();
   p.hand[type] = Array.from({ length: n }, () => Array.from({ length: 4 }, () => draw(type, seen)));
 }
-function clearDuel() { G.votes = {}; G.l1 = G.l2 = null; G.a1 = G.a2 = ""; G.sup = false; }
+function clearDuel() { G.votes = {}; G.bets = {}; G.l1 = G.l2 = null; G.a1 = G.a2 = ""; G.sup = false; }
 function startRound() {
   clearDuel();
   G.ready = {}; G.duel = 0; G.def = null;
@@ -293,6 +297,10 @@ function planBots() {
   const g = G, seq = G.seq, later = (ms, fn) => setTimeout(() => { if (G === g && G.seq === seq) fn(); }, ms);
   const a = byId(G.atk), d = byId(G.def);
   if ((G.phase === "pick" || G.phase === "attack") && auto(a) || G.phase === "reply" && auto(d)) later(1800 + rnd(1800), timeout);
+  if (G.phase === "result" && Math.random() < .5) {
+    const p = pickOne(live().filter(x => x.bot));
+    if (p) later(1200, () => emote(p, p.id === G.def ? (Object.values(G.votes).some(Boolean) ? "danse" : "pleure") : pickOne(["rire", "rire", "doigt", "dodo", "bisou"])));
+  }
   if (G.phase === "vote") voters().filter(auto).forEach(p => later(1500 + rnd(4000), () => {
     if (p.id in G.votes || !auto(p)) return;
     G.votes[p.id] = Math.random() < .65; push(); checkAll();
@@ -300,6 +308,7 @@ function planBots() {
 }
 setInterval(() => { if (G && G.total && !["lobby", "end"].includes(G.phase) && Date.now() >= G.deadline) timeout(); }, 150);
 
+function emote(p, k) { tell({ t: "emote", id: p.id, k }); showEmote(p.id, k); }
 function kick(x) {
   const c = x.conn;
   if (x.dev) G.bans.push(x.dev);
@@ -315,14 +324,21 @@ function act(p, m) {
   // Tout le monde, public compris
   if (m.t === "mic") { p.mic = !!m.on; return push(); }
   if (m.t === "react" && p.spec && REACTS[m.i] && Date.now() - (p.last || 0) > 250) { p.last = Date.now(); tell({ t: "fx", i: m.i }); return showReact(m.i); }
+  if (m.t === "badge" && lobby) { p.badge = cleanBadge(m.b); return push(); }
   if (m.t === "look" && lobby) { p.av = cleanAv(m.av); return push(); }
-  if (m.t === "seat" && lobby && p.id !== G.boss) {
+  if (m.t === "seat" && lobby && !p.tv && p.id !== G.boss) {
     if (!p.spec) { G.players = G.players.filter(y => y !== p); G.specs.push({ ...p, spec: true, late: false }); }
     else if (G.players.length < MAX) seat(p);
     return push();
   }
   if (p.spec) return;
   // Joueurs
+  if (m.t === "emote" && Object.hasOwn(EMOTES, m.k) && Date.now() - (p.last || 0) > 700) { p.last = Date.now(); return emote(p, m.k); }
+  if (m.t === "bet" && ["attack", "reply"].includes(G.phase) && bettors().includes(p)) {
+    if (!m.k) delete G.bets[p.id];
+    else if (Object.hasOwn(BETS, m.k) && STAKES.includes(m.n)) G.bets[p.id] = { k: m.k, n: m.n };
+    return push();
+  }
   if (m.t === "ready" && G.phase === "deal") { G.ready[p.id] = true; push(); return checkAll(); }
   if (m.t === "pick" && G.phase === "pick" && p.id === G.atk && targets().includes(x)) return choose(m.id);
   if (m.t === "say" && (G.phase === "attack" && p.id === G.atk || G.phase === "reply" && p.id === G.def)) {
@@ -344,10 +360,12 @@ function act(p, m) {
   if (!lobby) return;
   if (m.t === "bot" && G.players.length < MAX) {
     const names = BOTS.filter(n => !G.players.some(y => y.name === n));
-    addPlayer(names[0] ? pickOne(names) : "Bot", randomAv(true), { bot: true });
+    addPlayer(names[0] ? pickOne(names) : "Bot", randomAv(true), { bot: true, badge: { n: 1 + rnd(12), t: pickOne(TITRES) } });
   }
   else if (m.t === "pub") G.pub = !G.pub;
   else if (m.t === "tones") G.tones = !G.tones;
+  else if (m.t === "paris") G.paris = !G.paris;
+  else if (m.t === "pack" && Object.hasOwn(PACKS, m.v)) { const on = G.packs.includes(m.v) ? G.packs.filter(k => k !== m.v) : [...G.packs, m.v]; if (on.length) G.packs = on; else toast("Garde au moins un pack de phrases."); }
   else if (m.t === "mode" && Object.hasOwn(GAME_MODES, m.v)) G.mode = m.v;
   else if (m.t === "speed" && Object.hasOwn(SPEEDS, m.v)) G.speed = m.v;
   else if (m.t === "rounds") G.rounds = Math.min(10, Math.max(1, G.rounds + (m.d > 0 ? 1 : -1)));
@@ -374,7 +392,7 @@ function dial(code, watch) {
     mine.on("open", () => {
       if (peer !== mine) return;
       const l = link = mine.connect(PREFIX + code, { reliable: true });
-      l.on("open", () => l.send({ t: "join", ...ident, key: myKey, dev: myDevice, watch }));
+      l.on("open", () => l.send({ t: "join", ...ident, badge: myBadge(), key: myKey, dev: myDevice, watch: watch || tvOn, tv: tvOn }));
       l.on("data", m => {
  if (peer !== mine || !m) return;
  if (m.t === "state") {
@@ -384,6 +402,7 @@ function dial(code, watch) {
    if (first) { if (voc.on) send({ t: "mic", on: true }); done(""); }
         } else if (m.t === "save") saved = m.s;
  else if (m.t === "fx") showReact(m.i);
+  else if (m.t === "emote") showEmote(m.id, m.k);
         else if (m.t === "bye") drop(true);
  else if (m.t === "no") { if (inside) leave(m.why); else end("no:" + m.why); }
       });
@@ -457,7 +476,7 @@ function send(m) { if (G) act(byId(G.boss), m); else if (link && link.open) link
 function leave(why = "") {
   const old = peer, wasHost = !!G;
   session++;
-  bye(); stopDir(); vocStop();
+  bye(); stopDir(); vocStop(); setTv(false); emoting.clear();
   if (wake) wake.release();
   peer = link = G = V = saved = null; seenPhase = ""; last.clear();
   if (old) setTimeout(() => old.destroy(), wasHost ? 500 : 0); // laisse partir le message d'adieu

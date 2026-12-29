@@ -31,7 +31,7 @@ $("dSure").onclick = e => {
 const keys = { el: null, up: true };
 const KEY_ROWS = ["1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn'-,.", "éèêàçùô!?:"];
 function openKeys(el) {
-  const code = el.id === "code";
+  const code = el.matches(".code");
   keys.el = el; keys.up = code || !el.value;
   $("dKeys").querySelector("h2").textContent = document.querySelector(`label[for="${el.id}"]`)?.textContent || "Écrire";
   $("keys").innerHTML = (code ? KEY_ROWS.slice(1, 4).map(r => r.replace(/[^a-z]/g, "")) : KEY_ROWS).map(r => [...r].map(c => `<button data-char="${esc(c)}"></button>`).join("")).join("")
@@ -53,7 +53,7 @@ function typeKey(act, char = "") {
     const add = { space: " ", line: "\n" }[act] || char;
     if (act === "del") el.value = el.value.slice(0, -1);
     else if (!(el.maxLength > 0 && el.value.length >= el.maxLength)) el.value += keys.up ? add.toUpperCase() : add;
-    keys.up = el.id === "code" || !el.value || el.value.endsWith("\n");
+    keys.up = el.matches(".code") || !el.value || el.value.endsWith("\n");
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }
   drawKeys();
@@ -144,7 +144,7 @@ function padPress(i) {
   const scope = pad.scope, at = document.activeElement, box = scope.tagName === "DIALOG", game = scope === $("game");
   if (scope === $("dKeys")) {
     if (i === 2) return typeKey("del");
-    if (i === 3) return keys.el.id === "code" ? undefined : typeKey("space");
+    if (i === 3) return keys.el.matches(".code") ? undefined : typeKey("space");
     if (i === 9) return typeKey("ok");
   }
   if (i === 0) {

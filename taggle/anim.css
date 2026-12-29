@@ -84,3 +84,26 @@ body[data-phase="result"] .side:last-child:not(:has(.stamp)) .pic { animation: a
 #confetti i { position: absolute; top: -40px; left: var(--x); width: 16px; height: 26px; border-radius: 5px; background: var(--c); opacity: 0; animation: chute var(--t) var(--d) linear; }
 #confetti i:nth-child(3n) { width: 18px; height: 18px; border-radius: 50%; }
 @keyframes chute { 0% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
+
+/* Émotes : le perso joue la scène, le symbole reste à côté de lui */
+.emo { position: relative; }
+.emo-b { position: absolute; right: -12%; top: -8%; font-size: clamp(1.2rem, 2.6vw, 2.4rem); line-height: 1; animation: say .35s var(--spring); }
+.emo > .face { transform-origin: 50% 100%; }
+.emo.emo-danse > .face { animation: danse .7s ease-in-out infinite; }
+.emo.emo-rire > .face { animation: tremble .18s linear infinite; }
+.emo.emo-pleure > .face { animation: sanglot .5s ease-in-out infinite; }
+.emo.emo-doigt > .face { animation: nargue .9s ease-in-out infinite; }
+.emo.emo-bisou > .face { animation: penche 1s ease-in-out infinite; }
+.emo.emo-dodo > .face { animation: ronfle 1.4s ease-in-out infinite; }
+@keyframes danse { 0%, 100% { transform: rotate(-13deg) translateY(0); } 25% { transform: rotate(0) translateY(-12%) scale(.95, 1.08); } 50% { transform: rotate(13deg); } 75% { transform: rotate(0) translateY(-12%) scale(1.06, .95); } }
+@keyframes sanglot { 50% { transform: scale(1.07, .86) translateY(3%); } }
+@keyframes nargue { 50% { transform: scale(1.14) rotate(-7deg); } }
+@keyframes penche { 50% { transform: rotate(12deg) scale(1.06); } }
+@keyframes ronfle { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(18deg) scale(1.06); } }
+
+/* Mode télé : tout grossit avec l'écran, les boutons de jeu disparaissent */
+html:has(body.tv) { font-size: clamp(16px, 1.45vw, 36px); }
+.tv #hand, .tv #bMenu, .tv #nav .chip:not(#bSound):not(#bQuit) { display: none; }
+.tv .bar nav { display: flex; margin-left: auto; position: static; }
+.tv .duel { width: min(100%, 78rem); }
+.tv .stage h2 { max-width: 24ch; }
