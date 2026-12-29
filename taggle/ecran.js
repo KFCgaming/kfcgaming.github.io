@@ -141,7 +141,7 @@ function showReact(i) {
 
 /* ---------- Image à partager ---------- */
 async function faceImage(av) {
-  const a = cleanAv(av), mask = `<defs><mask id="forme${a.s}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><g fill="#fff" stroke="#fff" stroke-width="0">${PARTS.s[a.s][1]}</g></mask></defs>`;
+  const a = nsfwOn ? cleanAv(av) : tame(cleanAv(av)), mask = `<defs><mask id="forme${a.s}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><g fill="#fff" stroke="#fff" stroke-width="0">${PARTS.s[a.s][1]}</g></mask></defs>`;
   const wide = a.a || a.o, svg = face(av).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${wide ? 560 : 400}" height="${wide || a.h ? 504 : 400}" `).replace(/viewBox="[^"]+"/, m => wide ? 'viewBox="-20 -26 140 126"' : m).replace(">", ">" + mask);
   const img = new Image();
   img.src = "data:image/svg+xml," + encodeURIComponent(svg);

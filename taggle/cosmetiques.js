@@ -41,7 +41,8 @@ const BOUTIQUE = () => {
       ["Télé", '<rect x="5" y="18" width="90" height="74" rx="15"/><path d="M50 22 32 3M50 22 68 3" stroke-width="5" stroke-linecap="round"/>', C, 19],
       ["Alien", '<path d="M50 4C84 4 97 28 91 50 85 74 66 97 50 97S15 74 9 50C3 28 16 4 50 4Z"/>', B, 6],
       ["Chien", '<ellipse cx="12" cy="42" rx="12" ry="27" transform="rotate(10 12 42)"/><ellipse cx="88" cy="42" rx="12" ry="27" transform="rotate(-10 88 42)"/><ellipse cx="50" cy="51" rx="41" ry="45"/>', C, 8],
-      ["Diamant", '<path d="M24 12H76L93 40 50 93 7 40Z" stroke-width="10" stroke-linejoin="round"/>', D, 9]
+      ["Diamant", '<path d="M24 12H76L93 40 50 93 7 40Z" stroke-width="10" stroke-linejoin="round"/>', D, 9],
+      ["Zizi", '<circle cx="22" cy="79" r="19"/><circle cx="78" cy="79" r="19"/><rect x="24" y="14" width="52" height="82" rx="22"/><path d="M17 27C17 9 33 1 50 1S83 9 83 27Q50 39 17 27Z"/><path d="M21 28Q50 38 79 28" fill="none" stroke="#24111f66" stroke-width="2.500" stroke-linecap="round"/>', C, 5, true]
     ],
     p: [
       ["Damier", at(Array.from({ length: 18 }, (_, i) => [(i % 3) * 34 + (Math.floor(i / 3) % 2) * 17, Math.floor(i / 3) * 17]), (x, y) => `<rect x="${x}" y="${y}" width="17" height="17"/>`), A],
@@ -136,7 +137,8 @@ const BOUTIQUE = () => {
       ["Diadème", '<path d="M-28 6Q-24-8-14-8L-10-14-4-10 0-27 4-10 10-14 14-8Q24-8 28 6Q0-4-28 6Z" fill="#d9e6f2"/><circle cy="-13" r="4" fill="#3f8df2"/><circle cx="-13" cy="-3" r="3" fill="#ff4fb8"/><circle cx="13" cy="-3" r="3" fill="#ff4fb8"/>', C],
       ["Couronne royale", '<path d="M-28 6-32-20-18-10-12-26 0-12 12-26 18-10 32-20 28 6Z" fill="#ffc21f"/><path d="M-28-1h56v8h-56Z" fill="#c81e3a"/><circle cx="-32" cy="-21" r="4" fill="#7fd8f7"/><circle cx="-12" cy="-27" r="4" fill="#ff4fb8"/><circle cx="12" cy="-27" r="4" fill="#ff4fb8"/><circle cx="32" cy="-21" r="4" fill="#7fd8f7"/><circle cy="3" r="3" fill="#fff"/>', D],
       ["Hache plantée", '<path d="M-6 8 18-26" stroke="#8a5430" stroke-width="6" stroke-linecap="round"/><path d="M-14 8C-26 0-24-14-14-20L2-6C-2 2-6 6-14 8Z" fill="#b9c7d6"/><path d="M-20 8q8 4 18 0l-3 9-4-4-4 6-3-7Z" fill="#c81e3a"/>', C],
-      ["Banane", '<path d="M-24-14C-20 6 8 12 26-10L30-18C24-18 22-14 18-10 4 0-10-4-18-18Z" fill="#ffd84a"/><path d="M26-19h6v5h-5Z" fill="#6b4a1a"/>', A, 0, true]
+      ["Banane", '<path d="M-24-14C-20 6 8 12 26-10L30-18C24-18 22-14 18-10 4 0-10-4-18-18Z" fill="#ffd84a"/><path d="M26-19h6v5h-5Z" fill="#6b4a1a"/>', A, 0, true],
+      ["String sur la tête", '<path d="M-31 4Q0-12 31 4" fill="none" stroke="#ff4fb8" stroke-width="5" stroke-linecap="round"/><path d="M-19-2Q0-9 19-2L4-26H-4Z" fill="#ff4fb8"/><path d="M0-6-8-11V-1ZM0-6 8-11V-1Z" fill="#fff"/>', B, 0, true]
     ],
     g: [
       ["Aviateur", '<path d="M20 34h26v8c0 10-6 15-13 15s-13-6-13-16ZM54 34h26v7c0 10-6 16-13 16s-13-5-13-15Z" fill="#5a4a2acc" stroke="#d99a00" stroke-width="3"/><path d="M46 36h8" stroke="#d99a00" stroke-width="3"/>', A],
@@ -222,7 +224,13 @@ const BOUTIQUE = () => {
       ["Blouson de cuir", tee("#24111f", '<path d="M34 83 50 108 66 83 76 84 60 110H40L24 84Z" fill="#4a3a47"/><path d="M42 87 50 104 58 87Q50 90 42 87Z" fill="#fff"/>' + dot(22, 90, 1.8, "#d9d9e2") + dot(78, 90, 1.8, "#d9d9e2")), C],
       ["Tenue en or", tee("#ffc21f", line("M12 92l6-6M30 98l8-8M62 100l8-8M82 94l6-6", "#fff5c4", 3) + '<path d="M44 85h12l4 6-10 11-10-11Z" fill="#8fe9ff"/>'), D],
       ["Dentelle", tee("#24111fcc", at([[6, 80], [18, 83], [30, 86], [42, 87], [54, 87], [66, 86], [78, 83], [90, 80]], (x, y) => `<circle cx="${x + 2}" cy="${y}" r="5" fill="none" stroke="#24111f" stroke-width="2.500"/>`) + '<path d="M50 90 43 86v9ZM50 90 57 86v9Z" fill="#ff4fb8"/>'), B, 0, true],
-      ["Latex rouge", tee("#c81e3a", line("M14 90q10 5 20 7M66 97q12-2 18-6", "#ffffffaa", 3) + line("M50 88v20", "#d9d9e2", 3, 'stroke-dasharray="2 2" stroke-linecap="butt"')), C, 0, true]
+      ["Latex rouge", tee("#c81e3a", line("M14 90q10 5 20 7M66 97q12-2 18-6", "#ffffffaa", 3) + line("M50 88v20", "#d9d9e2", 3, 'stroke-dasharray="2 2" stroke-linecap="butt"')), C, 0, true],
+      ["String rouge", line("M-6 78Q50 92 106 78", "#e0214f", 4) + '<path d="M30 84Q50 88 70 84L53 110H47Z" fill="#e0214f"/>' + dot(50, 87, 2.5, "#fff"), A, 0, true],
+      ["String en dentelle", line("M-6 77Q50 91 106 77M-6 82Q50 96 106 82", K, 2) + `<path d="M28 84Q50 89 72 84L53 110H47Z" fill="${K}cc"/>` + at([[38, 89], [50, 91], [62, 89], [45, 97], [55, 97]], (x, y) => dot(x, y, 2, "#ff9fcb")) + '<path d="M50 86 43 82v8ZM50 86 57 82v8Z" fill="#ff4fb8"/>', B, 0, true],
+      ["String léopard", line("M-6 78Q50 92 106 78", "#5f3214", 4) + '<path d="M28 84Q50 88 72 84L53 110H47Z" fill="#e0a34a"/>' + at([[37, 88], [48, 91], [60, 88], [44, 98], [55, 98]], (x, y) => dot(x, y, 2.8, "#5f3214") + dot(x, y, 1.1, "#e0a34a")), B, 0, true],
+      ["String éléphant", line("M-6 78Q50 92 106 78", "#6f8093", 4) + '<circle cx="33" cy="89" r="9" fill="#8fa3b8"/><circle cx="67" cy="89" r="9" fill="#8fa3b8"/><circle cx="33" cy="89" r="5" fill="#ff9fcb"/><circle cx="67" cy="89" r="5" fill="#ff9fcb"/><path d="M39 84h22l-5 26H44Z" fill="#a9bacb"/>' + line("M46 95h8M46 99h8", "#6f8093", 1.5) + dot(45, 89, 1.8, K) + dot(55, 89, 1.8, K), C, 0, true],
+      ["String en or", line("M-6 78Q50 92 106 78", "#ffc21f", 4, 'stroke-dasharray="5 3" stroke-linecap="butt"') + '<path d="M30 84Q50 88 70 84L53 110H47Z" fill="#ffc21f"/>' + line("M39 89l5 5M56 88l-4 5", "#fff5c4", 2.5), D, 0, true],
+      ["Mankini", line("M5 14 42 100M95 14 58 100", "#b8f02c", 6) + '<path d="M36 88Q50 92 64 88L54 110H46Z" fill="#b8f02c"/>', C, 0, true]
     ],
     // Objet : tenu à droite, la main (couleur du corps) est en (97, 78)
     o: [
