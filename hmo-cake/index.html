@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hear Me Out Cake</title>
+<meta name="theme-color" content="#5b21d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="decor" aria-hidden="true"><div id="motifs"></div></div>
+<main>
+  <section id="accueil" hidden>
+    <h1 aria-label="Hear Me Out Cake"><span class="ligne" aria-hidden="true">Hear me out</span><span class="lettres" aria-hidden="true"><i>C</i><i>a</i><i>k</i><i>e</i></span></h1>
+    <div class="plateau" id="vitrine"><canvas width="800" height="800"></canvas><div class="calque" inert></div></div>
+    <div class="carte">
+      <div class="identite"><button id="monAvatar" class="avatar" data-perso aria-label="Personnaliser mon personnage"></button><input id="pseudo" maxlength="14" placeholder="Ton pseudo" aria-label="Ton pseudo"><button class="rond" data-perso aria-label="Modifier mon personnage">✏️</button></div>
+      <div class="duo"><input id="code" maxlength="8" placeholder="CODE" aria-label="Code du salon" autocapitalize="characters"><button class="btn rose" data-go="rejoint">Jouer !</button></div>
+      <div class="separateur">ou lance ta fête</div>
+      <div class="duo egal"><button class="btn" data-go="cree">🎂 Créer</button><button class="btn bleu" data-go="cree-tv">📺 Sur la TV</button></div>
+      <button class="lienbtn" data-go="rejoint-tv">Afficher un salon existant sur une TV</button>
+      <button id="installer" class="btn vert" hidden>📲 Installer le jeu</button>
+    </div>
+  </section>
+
+  <section id="salon" hidden>
+    <h2>Salon <span id="codeSalon" class="code"></span></h2>
+    <div class="plateau" id="apercuSalon"><canvas width="800" height="800"></canvas><div class="calque"></div></div>
+    <div class="carte">
+      <div class="volets"><button class="puce" data-volet="vJoueurs" aria-pressed="true">😋 Joueurs</button><button class="puce" data-volet="vGateau" aria-pressed="false">🎂 Gâteau</button><button class="puce" data-volet="vInviter" aria-pressed="false">🔗 Inviter</button></div>
+      <div class="volet" id="vJoueurs"><p><b id="nb"></b> joueurs</p><div id="membres" class="membres"></div><div class="rangee"><button id="perso2" class="btn vert" data-perso>✏️ Perso, tige et pose</button><button class="btn bleu" data-sons>🔊 Mes sons</button></div></div>
+      <div class="volet" id="vGateau" hidden><div id="reglages"></div></div>
+      <div class="volet" id="vInviter" hidden><div id="qrSalon"></div><button id="partage" class="btn bleu">🔗 Envoyer le lien</button></div>
+      <button class="lienbtn" data-quitter>Quitter le salon</button>
+    </div>
+    <div class="barre"><button id="lancer" class="btn enorme">Lancer la partie</button><p id="attente">L'hôte 👑 prépare la partie…</p></div>
+  </section>
+
+  <!-- TV : uniquement le QR code, le code et les joueurs qui arrivent -->
+  <section id="tvSalon" hidden>
+    <p class="adresse">Scanne le QR code ou va sur <b id="adresseTv"></b></p>
+    <div class="invitation"><div id="qrTv"></div><div><span>Code du salon</span><strong id="codeTv"></strong></div></div>
+    <p class="adresse" id="infoTv"></p>
+    <div id="membresTv" class="membres"></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <header><span id="salonCode" class="code"></span><span id="qui"></span>
+      <div class="outils"><button id="bVue" class="rond"></button><button id="bStop" class="rond" aria-label="Voter l'arrêt">🛑</button><button class="rond" data-quitter aria-label="Quitter">🚪</button></div></header>
+    <div class="plateau" id="plateauJeu"><canvas width="800" height="800"></canvas><div class="calque"></div></div>
+    <div id="panneau"></div>
+  </section>
+
+  <section id="bilan" hidden>
+    <h2>Le verdict final</h2>
+    <div id="podiums"></div>
+    <button id="suite" class="btn rose">Podium suivant ▶</button>
+    <div id="monRang" class="carte"></div>
+    <div id="titres"></div>
+    <div class="plateau" id="plateauFin"><canvas width="800" height="800"></canvas><div class="calque"></div></div>
+    <div class="rangee"><button id="replay" class="btn vert">⏪ Revoir le gâteau</button><button id="telecharge" class="btn">📸 Photo du gâteau</button><button id="affiche" class="btn bleu">🖼️ Affiche souvenir</button></div>
+    <div class="carte album"><h3>L'album</h3><p>Touche une photo pour zoomer et l'aimer.</p><div id="galerie"></div></div>
+    <div class="rangee"><button id="rejouer" class="btn rose">🔁 Nouveau gâteau</button><button class="btn" data-quitter>Quitter</button></div>
+  </section>
+</main>
+
+<button id="quitterTv" class="btn" data-quitter>🚪 Quitter</button>
+<button id="bSon" class="rond" aria-label="Couper ou remettre le son"></button>
+<div id="statut" role="status" hidden></div>
+<div id="vote" hidden></div>
+<div id="reactions" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="fenetre"></dialog>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="avatars.js"></script>
+<script src="regles.js"></script>
+<script src="sons.js"></script>
+<script src="scene.js"></script>
+<script src="reseau.js"></script>
+<script src="photo.js"></script>
+<script src="bonus.js"></script>
+<script src="ambiance.js"></script>
+<script src="animations.js"></script>
+<script src="catalogue.js"></script>
+<script src="soundboard.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
