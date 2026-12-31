@@ -107,6 +107,7 @@ function effet(ev) {
   if (ev.e === "stop") commun("stop");
   if (ev.e === "fin") commun("fin");
   if (ev.e === "react" && p) reaction(ev.r, p);
+  if (ev.e === "avis" && p) reaction({ pic: 7, like: 3, bof: 2, nul: 5 }[ev.v], p, NOTES.find(n => n[0] === ev.v)[1]);
 }
 /* Messages courts, l'un après l'autre pour ne jamais se superposer. */
 const messages = [];
@@ -124,14 +125,14 @@ function annonce(texte) {
   $("plateauJeu").append(a); setTimeout(() => a.remove(), 4000);
 }
 /* Sur la TV (ou sans TV), les réactions traversent l'écran ; la tomate s'écrase. */
-function reaction(r, p) {
+function reaction(r, p, emoji = EMOJIS[r]) {
   if (S.tv && !Reseau.ecran && !voirGateau) return;
   Son.joue("r" + r);
   const d = document.createElement("div");
   d.className = r === 4 ? "reac splat" : "reac";
   d.style.left = 8 + Math.random() * 78 + "%";
   if (r === 4) d.style.top = 15 + Math.random() * 55 + "%";
-  d.innerHTML = `<span>${EMOJIS[r]}</span><figure>${face(p.av)}<figcaption>${esc(p.name)}</figcaption></figure>`;
+  d.innerHTML = `<span>${emoji}</span><figure>${face(p.av)}<figcaption>${esc(p.name)}</figcaption></figure>`;
   if ($("reactions").childElementCount < 30) { $("reactions").append(d); setTimeout(() => d.remove(), 2600); }
 }
 
@@ -199,14 +200,15 @@ function panneau() {
       : `<button class="btn enorme" data-recadre>📷 Choisir ma photo</button>`;
     h += `<button class="lienbtn" data-a="fini">Passer mon tour</button>`;
   } else if (aMoi) {
-    h = `<p class="gros">🎤 Défends ton choix !</p><button class="btn enorme" data-a="fini">J'ai fini</button>`;
+    h = `<p class="gros">🎤 Défends ton choix !</p>`;
   } else {
     if (photo) h += `<p>Alors, ce choix de <b>${nom(S.turn.pid)}</b> ?</p>${boutonsVote(photo)}`;
     else h += `<p>${S.turn ? nom(S.turn.pid) + " prépare son coup…" : ""}</p>`;
     h += `<div class="rangee"><button class="btn sec" data-recadre>${prete ? "✔ Photo prête" : "📷 Préparer ma photo"}</button>
       <button class="btn" data-a="ask" ${S.ask || S.queue ? "disabled" : ""}>✋ Je peux ?!</button></div>`;
-    if (chef() && S.turn && !S.players.find(x => x.id === S.turn.pid)?.on) h += `<button class="lienbtn" data-a="fini">Sauter ce joueur absent</button>`;
+    if (chef() && S.turn && !photo && !S.players.find(x => x.id === S.turn.pid)?.on) h += `<button class="lienbtn" data-a="fini">Sauter ce joueur absent</button>`;
   }
+  if (photo) h += avancement(photo);
   if (photo && (aMoi || S.gateau.sons)) h += planche();
   if (S.turn?.procureur) h = `<p>⚖️ Procureur : <b>${nom(S.turn.procureur)}</b>, à toi d'accuser !</p>` + h;
   if (S.turn?.theme != null && !photo) h = `<p>🎯 Thème (facultatif) : <b>${THEMES[S.turn.theme]}</b></p>` + h;
@@ -215,7 +217,13 @@ function panneau() {
   const etape = S.turnNo + "|" + S.turn?.photo, nouvelle = etape !== tourVu;
   tourVu = etape;
   if (nouvelle) relance($("panneau"), "entre"); else if (h !== dernierPanneau) $("panneau").classList.remove("entre");
-  if (h !== dernierPanneau) { $("panneau").innerHTML = dernierPanneau = h; branchSwipe(); }
+  if (h !== dernierPanneau) { $("panneau").innerHTML = dernierPanneau = h; branchSwipe(); chrono(); }
+}
+/* Où en sont les votes ; l'hôte peut passer si quelqu'un ne vote pas. */
+function avancement(photo) {
+  const v = votants(S, photo), faits = v.filter(p => photo.votes[p.id]).length;
+  if (S.turn.fin) return '<p><b>Tout le monde a voté !</b> Suite dans <span id="finTour"></span></p>';
+  return `<p>🗳️ <b>${faits} / ${v.length}</b> ont voté</p>${chef() ? '<button class="lienbtn" data-a="fini">Passer sans attendre</button>' : ""}`;
 }
 function boutonsVote(photo) {
   const p = moi();
@@ -250,7 +258,8 @@ function votes() {
   chrono();
 }
 function chrono() {
-  const v = S && (S.stop || S.ask), e = $("chrono");
+  const v = S && (S.stop || S.ask), e = $("chrono"), f = $("finTour");
+  if (f && S?.turn?.fin) f.textContent = Math.max(0, Math.ceil((S.turn.fin - Date.now()) / 1000)) + " s";
   if (v && e) e.textContent = Math.max(0, Math.ceil((v.until - Date.now()) / 1000)) + " s";
 }
 setInterval(chrono, 500);

@@ -43,7 +43,7 @@ const scenario = `
   await voit(a, 'document.documentElement.scrollWidth<=innerWidth', "pas de débordement sur téléphone");
   await b.js('recadre(); const t=new DataTransfer(); t.items.add(new File([Uint8Array.from(atob("R0lGODlhAQABAIAAAP8AAAD/ACH5BAoKAAAALAAAAAABAAEAAAICRAEAIfkECgoAAAAsAAAAAAEAAQAAAgJMAQA7"),c=>c.charCodeAt(0))],"a.gif",{type:"image/gif"})); choisit(t.files[0])');
   await pause(800); await b.js('choisitRatio(4); gardePhoto()');
-  await a.js('document.querySelector("[data-a=fini]").click()'); await pause(800); await b.js('pose()');
+  await a.js('document.querySelector("[data-a=fini]")?.click()'); await voit(b, 'S.turn.pid===Reseau.moi', "le tour passe seul en mode TV"); await b.js('pose()');
   await voit(tv, 'S.photos.length===2 && S.photos[1].r>1.7 && [...document.querySelectorAll("#plateauJeu img")].some(i=>i.src.includes("image/gif"))', "GIF en 16:9 affiche sur la TV");
   ;
   await a.js('$("bStop").click()'); await pause(500);

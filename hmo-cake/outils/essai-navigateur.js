@@ -3,6 +3,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 const { spawn } = require("child_process");
 const racine = path.join(__dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const port = 9300 + Math.floor(Math.random() * 600);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const edge = [process.env["ProgramFiles(x86)"], process.env.ProgramFiles].map(d => path.join(d || "", "Microsoft/Edge/Application/msedge.exe")).find(fs.existsSync);
 
@@ -12,12 +13,12 @@ const edge = [process.env["ProgramFiles(x86)"], process.env.ProgramFiles].map(d 
     fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": types[path.extname(f)] || "text/plain" }); r.end(d); });
   }).listen(8765);
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "hmo-"));
-  const nav = spawn(edge, ["--headless=new", "--autoplay-policy=no-user-gesture-required", "--remote-debugging-port=9333", "--user-data-dir=" + dossier, "about:blank"]);
+  const nav = spawn(edge, ["--headless=new", "--autoplay-policy=no-user-gesture-required", "--remote-debugging-port=" + port, "--user-data-dir=" + dossier, "about:blank"]);
   await pause(2500);
   const erreurs = [];
   async function onglet(nom) {
     // Un contexte séparé par joueur : chacun son stockage.
-    const v = await (await fetch("http://127.0.0.1:9333/json/version")).json();
+    const v = await (await fetch("http://127.0.0.1:" + port + "/json/version")).json();
     const ws = new WebSocket(v.webSocketDebuggerUrl);
     await new Promise(r => ws.onopen = r);
     let n = 0, session; const attente = new Map();
@@ -56,9 +57,10 @@ const edge = [process.env["ProgramFiles(x86)"], process.env.ProgramFiles].map(d 
   await voit(i, `!!document.querySelector("[data-note=pic]")`, "la photo arrive et le vote s'affiche");
   await i.js(`document.querySelector("[data-note=pic]").click(); document.querySelector("[data-react='4']").click()`);
   await voit(h, `S.photos[0] && Object.values(S.photos[0].votes)[0]==="pic"`, "le PicBuddy remonte à l'hôte");
-  await pause(1500); await i.capture("hmo-jeu.png");
-  await h.js(`document.querySelector("[data-a=fini]").click()`);
-  await voit(i, `S.turn.pid===Reseau.moi`, "le tour passe à l'invité");
+  await voit(h, '!!document.querySelector(".reac")', "l'avis s'affiche comme une réaction");
+  await voit(i, '/\\d s/.test($("finTour")?.textContent)', "compte à rebours après le dernier vote");
+  await i.capture("hmo-jeu.png");
+  await voit(i, `S.turn.pid===Reseau.moi`, "le tour passe seul quand tout le monde a voté");
   await i.js(`location.reload()`); await pause(4000);
   await voit(i, `!!S && S.phase==="play" && Object.keys(Reseau.imgs).length===1`, "reconnexion après rechargement");
   await h.js(`$("bStop").click()`);

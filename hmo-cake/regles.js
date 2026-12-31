@@ -59,6 +59,16 @@ function finTour(S, events) {
   if (S.turn) events.push({ e: "tour", pid: S.turn.pid });
 }
 
+/* Le tour passe quand tous les autres joueurs connectés ont noté la photo : 4 s de délai, 12 s s'il y a un procureur. */
+const votants = (S, photo) => enLigne(S).filter(p => p.id !== photo.pid);
+function finAuto(S, now, events) {
+  const photo = S.photos.find(x => x.id === S.turn?.photo);
+  if (!photo || S.ask) return;
+  if (!votants(S, photo).every(p => photo.votes[p.id])) S.turn.fin = null;
+  else if (!S.turn.fin) S.turn.fin = now + (S.turn.procureur ? 12000 : 4000);
+  else if (now >= S.turn.fin) finTour(S, events);
+}
+
 /* Clôt un vote dès que son issue est connue ou que le temps est écoulé. */
 function depouille(S, now, events) {
   const n = enLigne(S);
@@ -93,7 +103,7 @@ function applique(S, pid, a, now = Date.now()) {
     const photo = { id: a.id, pid, forme: borne(a.forme | 0, 0, 4, 0), r: borne(a.r, .4, 2.5, 1), ri: borne(a.ri, .05, 20, 1), z: borne(a.z, 1, 4, 1), x: borne(a.x, -40, 40, 0), y: borne(a.y, -40, 40, 0), nom: String(a.nom || "").slice(0, 30), tige: p.tige, anim: p.anim, votes: {}, reac: 0, verdict: null };
     S.photos.push(photo); S.turn.photo = photo.id;
     events.push({ e: "pose", id: photo.id });
-  } else if (a.t === "fini" && S.phase === "play" && S.turn && (S.turn.pid === pid || boss)) {
+  } else if (a.t === "fini" && S.phase === "play" && S.turn && (boss || (S.turn.pid === pid && !S.turn.photo))) {
     finTour(S, events);
   } else if (a.t === "vote" && p && S.phase !== "lobby") {
     const photo = S.photos.find(x => x.id === a.id);
@@ -108,6 +118,8 @@ function applique(S, pid, a, now = Date.now()) {
       p.picAt = null;
     }
     photo.votes[pid] = a.v;
+    // L'avis s'affiche comme une réaction (sans permettre d'en faire pleuvoir en changeant sans arrêt).
+    if (S.phase === "play" && now - (p.avisAt || 0) > 1500) { p.avisAt = now; events.push({ e: "avis", pid, v: a.v }); }
     // Tribunal : un jury divisé désigne un procureur parmi ceux qui ont voté « Nul ».
     if (S.gateau.tribunal && S.turn?.photo === photo.id && !S.turn.procureur) {
       const c = compte(photo), pour = c.pic + c.like;
@@ -140,6 +152,7 @@ function applique(S, pid, a, now = Date.now()) {
   }
   if (S.phase === "play") {
     depouille(S, now, events);
+    if (S.phase === "play") finAuto(S, now, events);
     if (S.phase === "play" && !S.turn) { suivant(S); if (S.turn) events.push({ e: "tour", pid: S.turn.pid }); }
   }
   return events;

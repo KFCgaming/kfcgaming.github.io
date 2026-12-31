@@ -117,7 +117,7 @@ const Reseau = (() => {
     ouvreHote();
     timers.push(setInterval(() => {
       for (const [k, x] of clients) if (Date.now() - x.vu > 60000) perdu(k);
-      if (S.ask || S.stop) { const ev = applique(S, moi, { t: "rien" }); if (ev.length) publie(ev); }
+      if (S.ask || S.stop || S.turn?.fin) { const ev = applique(S, moi, { t: "rien" }); if (ev.length) publie(ev); }
     }, 1000));
     cb.etat(S, []);
   }
@@ -138,7 +138,7 @@ const Reseau = (() => {
         if (peer !== mine) return;
         vu = Date.now();
         if (m.t === "photo") imgs[m.id] = m.img;
-        else if (m.t === "etat") { S = m.S; const d = Date.now() - m.maintenant; for (const v of [S.ask, S.stop]) if (v) v.until += d; cb.statut(""); cb.etat(S, m.events); }
+        else if (m.t === "etat") { S = m.S; const d = Date.now() - m.maintenant; for (const v of [S.ask, S.stop]) if (v) v.until += d; if (S.turn?.fin) S.turn.fin += d; cb.statut(""); cb.etat(S, m.events); }
         else if (m.t === "refus") { quitte(); cb.fin(m.raison); }
       });
       l.on("close", rate);

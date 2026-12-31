@@ -46,4 +46,18 @@ applique(S, "j0", { t: "stopStart" }, 5000);
 assert.strictEqual(S.phase, "play");
 applique(S, "j4", { t: "stopVote", ok: true }, 5100);
 assert.strictEqual(S.phase, "end");
+// Le tour passe seul une fois que tout le monde a voté.
+const A = salon(3);
+applique(A, "j0", { t: "start" }, 0);
+applique(A, "j0", { t: "fini" }, 1);
+applique(A, "j1", { t: "pose", id: "z" }, 1000);
+applique(A, "j1", { t: "fini" }, 1100);
+assert.strictEqual(A.turn.photo, "z", "celui qui défend ne peut pas esquiver les votes");
+assert.strictEqual(applique(A, "j0", { t: "vote", id: "z", v: "like" }, 2000)[0].e, "avis");
+assert.ok(!A.turn.fin, "il manque un vote");
+applique(A, "j2", { t: "vote", id: "z", v: "like" }, 3000);
+applique(A, "j0", { t: "rien" }, 6000);
+assert.strictEqual(A.turn.pid, "j1");
+applique(A, "j0", { t: "rien" }, 7000);
+assert.strictEqual(A.turn.pid, "j2");
 console.log("Règles : tout est bon.");
