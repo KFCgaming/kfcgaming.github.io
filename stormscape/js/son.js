@@ -101,6 +101,7 @@
       // horloge séparée de l'image : le son continue onglet masqué
       setInterval(() => { if (c.state === 'running') Object.values(this.n).forEach((n) => n.prevoir()); }, 1000);
       this.pret = this.charger();
+      this.pret.then(() => this.chargerTonnerres());
       await c.resume();
     }
 
@@ -129,7 +130,7 @@
     async chargerPerso(fichier) {
       await this.demarrer();
       const b = await this.ctx.decodeAudioData(await fichier.arrayBuffer());
-      if (b.duration < 8) throw new Error('il faut au moins 8 secondes');
+      if (b.duration < 8) throw new Error(O.t('il faut au moins 8 secondes'));
       this.retirerPerso();
       this.n.perso = new Nappe(this, b, this.maitre, {});
     }
@@ -286,6 +287,7 @@
       this.reste -= dt;
       if (this.reste > 0) return;
       this.reste = 0.05;
+      const abri = ctxt.tunnel || 0;
       const t = this.ctx.currentTime, v = VUES[this.vue], s = this.s, n = this.n, origine = this.style === 'origine';
       if (origine) this.creerOrigine();
       const met = (p, x, tau) => p.setTargetAtTime(x, t, tau || 0.2);
@@ -301,8 +303,8 @@
       const p = e.pluie < 0.03 ? 0 : clamp(Math.pow(e.pluie / 45, 0.48), 0.05, 1.3), w = clamp(rafale / 90, 0, 1.8);
       if (origine) this.majOrigine(e, rafale, ctxt, metOrigine);
       else {
- met(this.dehors.frequency, Math.min(v.coupe, this.sr * 0.45), 0.25);
-        met(this.gDehors.gain, v.ext, 0.25);
+ met(this.dehors.frequency, lerp(Math.min(v.coupe, this.sr * 0.45), 420, abri), 0.25);
+        met(this.gDehors.gain, v.ext * (1 - 0.6 * abri), 0.25);
       }
       // dehors : pluie fine puis forte, jamais les deux à plein. À l'abri : la prise dédiée domine.
       const vague = 0.9 + 0.2 * smooth(e.vent, Math.max(e.rafales, e.vent + 1), rafale);

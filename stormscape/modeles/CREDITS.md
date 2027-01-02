@@ -40,3 +40,17 @@ Source : Poly Haven (https://polyhaven.com), licence CC0.
 - https://polyhaven.com/a/wood_floor_worn
 - https://polyhaven.com/a/white_plaster_02
 - https://polyhaven.com/a/denim_fabric
+- https://polyhaven.com/a/red_brick_03
+- https://polyhaven.com/a/large_sandstone_blocks_01
+- https://polyhaven.com/a/rustic_stone_wall_02
+- https://polyhaven.com/a/concrete_wall_008
+- https://polyhaven.com/a/wood_plank_wall
+- https://polyhaven.com/a/box_profile_metal_sheet
+- https://polyhaven.com/a/white_stucco_02
+- https://polyhaven.com/a/beige_wall_001
+- https://polyhaven.com/a/rectangular_facade_tiles
+- https://polyhaven.com/a/rough_plaster_brick_04
+- https://polyhaven.com/a/roof_slates_02
+- https://polyhaven.com/a/grey_roof_tiles_02
+- https://polyhaven.com/a/corrugated_iron_02
+- https://polyhaven.com/a/bitumen

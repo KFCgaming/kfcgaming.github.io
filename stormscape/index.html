@@ -1,119 +1,224 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simulateur d'orage</title>
+<meta name="theme-color" content="#0e1519">
+<meta name="description" content="Real weather, real places, in 3D.">
+<title>Stormscape</title>
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="vue" tabindex="0" aria-label="Vue 3D du lieu. Glisser pour regarder autour de soi."></canvas>
+<canvas id="vue" tabindex="0" data-t-aria-label="Vue 3D du lieu. Glisser pour regarder autour de soi."></canvas>
 
 <section id="accueil">
-  <h1>Simulateur d'orage</h1>
-  <p>La météo réelle d'un lieu, à voir et à écouter. Mets un casque si tu en as un. Les éclairs produisent des flashs : tu peux les adoucir dans les réglages.</p>
-  <button id="entrer" type="button">Entrer avec le son</button>
+  <h1>Stormscape</h1>
+  <p data-t>La météo réelle de n'importe quel endroit du monde, à voir, à écouter et à traverser en voiture.</p>
+  <p class="discret" data-t>Mets un casque si tu en as un. Les éclairs produisent des flashs : tu peux les adoucir dans Affichage.</p>
+  <div class="suite">
+    <button id="entrer" class="fort" type="button" data-t>Entrer</button>
+    <button type="button" data-langue></button>
+    <button type="button" data-ouvre-credits data-t>Crédits</button>
+  </div>
 </section>
 
 <header id="etat">
   <h2 id="lieu"></h2><span id="detail"></span>
   <p id="temps"></p>
   <p id="mesures"></p>
-  <p id="foudre"></p>
   <p id="journal"></p>
-  <p id="alerte"></p>
+  <p id="alerte" role="status"></p>
 </header>
 
 <p id="etape" role="status" hidden></p>
 <p id="avis" role="alert" hidden></p>
 
-<nav id="vues" aria-label="Point de vue">
-  <button type="button" data-vue="rue">Rue</button>
-  <button type="button" data-vue="voiture">Voiture</button>
-  <button type="button" data-vue="tente">Tente</button>
-  <button type="button" data-vue="fenetre">Fenêtre</button>
-  <button type="button" data-vue="survol">Survol</button>
+<div id="rapides">
+  <button id="ouvrirCarte" type="button" data-t>Carte météo</button>
+  <button id="cacher" type="button" data-t-aria-label="Masquer l'interface" data-t-title="Masquer l'interface"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.500 6.700A16.500 16.500 0 0 0 2.500 12S6 19 12 19a9.300 9.300 0 0 0 4.500-1.200M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button>
+</div>
+<button id="montrer" type="button" data-t>Afficher l'interface</button>
+
+<nav id="vues" data-t-aria-label="Point de vue">
+  <button type="button" data-vue="rue" data-t>Rue</button>
+  <button type="button" data-vue="voiture" data-t>Voiture</button>
+  <button type="button" data-vue="tente" data-t>Tente</button>
+  <button type="button" data-vue="fenetre" data-t>Fenêtre</button>
+  <button type="button" data-vue="survol" data-t>Survol</button>
 </nav>
-<button id="reglages" type="button" aria-expanded="false" aria-controls="panneau">Réglages</button>
 
-<aside id="panneau" aria-label="Réglages">
-  <form id="recherche">
-    <label for="ville">Ville</label>
-    <div class="ligne"><input id="ville" type="search" placeholder="Marseille, Tokyo…" autocomplete="off"><button type="submit">Chercher</button></div>
-  </form>
-  <div id="resultats"></div>
-  <button id="ouvrirCarte" type="button">Choisir sur la carte météo</button>
-  <div class="ligne"><button id="chasse" type="button">Trouver un orage</button><button id="position" type="button">Ma position</button></div>
+<output id="allure" hidden></output>
+<div id="stick" data-t-aria-label="Avancer"><i></i></div>
+<div id="direction">
+  <button type="button" data-pedale="gauche" data-t-aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" data-pedale="droite" data-t-aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div id="pedales">
+  <button type="button" data-pedale="frein" data-t>Freiner</button>
+  <button type="button" data-pedale="gaz" data-t>Accélérer</button>
+</div>
 
-  <h3>Météo</h3>
-  <div class="groupe">
-    <button type="button" data-mode="reelle">Réelle</button><button type="button" data-mode="dynamique">Dynamique</button><button type="button" data-mode="manuelle">Manuelle</button>
+<nav id="rail" data-t-aria-label="Réglages">
+  <button type="button" data-onglet="lieu"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.300 7-11.500A7 7 0 0 0 5 9.500C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span data-t>Lieu</span></button>
+  <button type="button" data-onglet="meteo"><svg viewBox="0 0 24 24"><path d="M7 15.500a4 4 0 0 1 .4-8 5.500 5.500 0 0 1 10.500 1.600A3.300 3.300 0 0 1 17.500 15.500M13 11l-3 5h4l-3 5"/></svg><span data-t>Météo</span></button>
+  <button type="button" data-onglet="heure"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></svg><span data-t>Heure</span></button>
+  <button type="button" data-onglet="son"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span data-t>Son</span></button>
+  <button type="button" data-onglet="affichage"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t>Affichage</span></button>
+</nav>
+
+<aside id="panneau" aria-labelledby="titrePanneau" hidden>
+  <header><h3 id="titrePanneau"></h3><button id="fermerPanneau" type="button" data-t-aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+
+  <div data-panneau="lieu" hidden>
+    <form id="recherche" class="ligne">
+      <input id="ville" type="search" data-t-placeholder="Chercher une ville" data-t-aria-label="Chercher une ville" autocomplete="off"><button type="submit" data-t>Chercher</button>
+    </form>
+    <div id="resultats" class="liste"></div>
+    <div class="ligne"><button id="position" type="button" data-t>Ma position</button><button id="chasse" type="button" data-t>Trouver un orage</button></div>
+    <h4 data-t>Lieux conseillés</h4>
+    <div id="conseils" class="puces"></div>
+    <div id="blocRecents"><h4 data-t>Derniers lieux</h4><div id="recents" class="liste"></div></div>
   </div>
-  <div data-pour="reelle"><label class="curseur"><span>Échéance</span><output id="vEcheance">maintenant</output><input id="echeance" type="range" min="0" max="48" step="1" value="0"></label></div>
-  <div data-pour="dynamique" hidden><label class="choix"><span>Scénario</span><select id="scenario"><option value="orage">Orage</option><option value="tornade">Tornade</option><option value="ouragan">Ouragan</option><option value="blizzard">Blizzard</option></select></label><label class="curseur"><span>Vitesse</span><output id="vVitesse">× 1</output><input id="vitesse" type="range" min="1" max="20" step="1" value="1"></label></div>
-  <div data-pour="manuelle" hidden><div id="ambiances"></div><div id="curseurs"></div></div>
-  <button id="declencher" type="button">Déclencher un éclair</button>
 
-  <h3>Jour et nuit</h3>
-  <div class="groupe">
-    <button type="button" data-jour="auto">Auto</button><button type="button" data-jour="jour">Jour</button><button type="button" data-jour="nuit">Nuit</button><button type="button" data-jour="heure">Heure</button>
+  <div data-panneau="meteo" hidden>
+    <div class="groupe">
+      <button type="button" data-mode="reelle" data-t>Réelle</button><button type="button" data-mode="dynamique" data-t>Scénario</button><button type="button" data-mode="manuelle" data-t>Libre</button>
+    </div>
+    <div data-pour="reelle">
+      <p class="aide" data-t>La météo mesurée et prévue pour ce lieu.</p>
+      <label class="curseur"><span data-t>Échéance</span><output id="vEcheance"></output><input id="echeance" type="range" min="0" max="48" step="1" value="0"></label>
+      <label class="choix"><span data-t>Nuages du satellite</span><input id="satellite" type="checkbox" checked></label>
+      <p class="aide" data-t>Place les nuages d'après l'image satellite du moment.</p>
+    </div>
+    <div data-pour="dynamique" hidden>
+      <p class="aide" data-t>Un épisode complet, du début à la fin.</p>
+      <label class="choix"><span data-t>Scénario</span><select id="scenario"><option value="orage" data-t>Orage</option><option value="tornade" data-t>Tornade</option><option value="ouragan" data-t>Ouragan</option><option value="blizzard" data-t>Blizzard</option></select></label>
+      <label class="curseur"><span data-t>Vitesse</span><output id="vVitesse">× 1</output><input id="vitesse" type="range" min="1" max="20" step="1" value="1"></label>
+    </div>
+    <div data-pour="manuelle" hidden>
+      <p class="aide" data-t>Choisis une ambiance, puis ajuste.</p>
+      <div id="ambiances" class="puces"></div>
+      <details><summary data-t>Réglages fins</summary><div id="curseurs"></div></details>
+    </div>
+    <button id="declencher" class="large" type="button" data-t>Déclencher un éclair</button>
+    <p id="foudre" class="aide"></p>
+    <h4 data-t>Sources utilisées</h4>
+    <p id="sources" class="aide"></p>
   </div>
-  <label id="ligneHeure" class="curseur" hidden><span>Heure solaire</span><output id="vHeure">23 h 00</output><input id="heure" type="range" min="0" max="23.75" step="0.25" value="23"></label>
 
-  <h3>Son</h3>
-  <label class="choix"><span>Ambiance sonore</span><select id="styleSon"><option value="enregistre">Enregistrée</option><option value="origine">Synthèse d'origine</option></select></label>
-  <label class="curseur"><span>Volume</span><output></output><input id="volume" type="range" min="0" max="100" value="80"></label>
-  <label class="curseur"><span>Pluie</span><output>100 %</output><input data-mix="pluie" type="range" min="0" max="200" step="5" value="100"></label>
-  <label class="curseur"><span>Vent</span><output>100 %</output><input data-mix="vent" type="range" min="0" max="200" step="5" value="100"></label>
-  <label class="curseur"><span>Tonnerre</span><output>100 %</output><input data-mix="tonnerre" type="range" min="0" max="200" step="5" value="100"></label>
-  <label class="curseur"><span>Ma pluie (fichier audio)</span><output id="nomPerso">aucun</output><input id="sonPerso" type="file" accept="audio/*" style="height:auto"></label>
-  <button id="retirerPerso" type="button" style="width:100%" hidden>Revenir à la pluie du simulateur</button>
-  <label class="choix"><span>Arrêt automatique</span><select id="veille"><option value="0">Jamais</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
+  <div data-panneau="heure" hidden>
+    <div class="groupe">
+      <button type="button" data-jour="auto" data-t>Auto</button><button type="button" data-jour="jour" data-t>Jour</button><button type="button" data-jour="nuit" data-t>Nuit</button><button type="button" data-jour="heure" data-t>Choisir</button>
+    </div>
+    <p id="aideHeure" class="aide" data-t>L'heure réelle du lieu.</p>
+    <label id="ligneHeure" class="curseur" hidden><span data-t>Heure solaire</span><output id="vHeure"></output><input id="heure" type="range" min="0" max="23.75" step="0.25" value="23"></label>
+  </div>
 
-  <label class="choix"><span>Sirènes automatiques</span><input id="sireneAuto" type="checkbox" checked></label>
-  <button id="sirene" type="button" style="width:100%">Faire sonner la sirène</button>
+  <div data-panneau="son" hidden>
+    <label class="curseur"><span data-t>Volume</span><output id="vVolume">80 %</output><input id="volume" type="range" min="0" max="100" value="80"></label>
+    <label class="curseur"><span data-t>Pluie</span><output>100 %</output><input data-mix="pluie" type="range" min="0" max="200" step="5" value="100"></label>
+    <label class="curseur"><span data-t>Vent</span><output>100 %</output><input data-mix="vent" type="range" min="0" max="200" step="5" value="100"></label>
+    <label class="curseur"><span data-t>Tonnerre</span><output>100 %</output><input data-mix="tonnerre" type="range" min="0" max="200" step="5" value="100"></label>
+    <label class="choix"><span data-t>Ambiance sonore</span><select id="styleSon"><option value="enregistre" data-t>Enregistrée</option><option value="origine" data-t>Synthèse d'origine</option></select></label>
+    <label class="curseur"><span data-t>Ma pluie (fichier audio)</span><output id="nomPerso"></output><input id="sonPerso" type="file" accept="audio/*"></label>
+    <button id="retirerPerso" class="large" type="button" hidden data-t>Revenir à la pluie du simulateur</button>
+    <details><summary data-t>Sirènes et minuterie</summary>
+      <label class="choix"><span data-t>Arrêt automatique</span><select id="veille"><option value="0" data-t>Jamais</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
+      <label class="choix"><span data-t>Sirènes automatiques</span><input id="sireneAuto" type="checkbox" checked></label>
+      <button id="sirene" class="large" type="button"></button>
+    </details>
+  </div>
 
-  <h3>Affichage</h3>
-  <label class="choix"><span>Bâtiments</span><input id="batiments" type="checkbox" checked></label>
-  <label class="choix"><span>Lumières artificielles</span><input id="artificielles" type="checkbox" checked></label>
-  <label class="choix" id="ligneEssuie" hidden><span>Essuie-glaces</span><input id="essuie" type="checkbox" checked></label>
-  <label class="choix" id="ligneLampe" hidden><span>Lumière intérieure</span><input id="lampe" type="checkbox" checked></label>
-  <label class="choix"><span>Adoucir les flashs</span><input id="doux" type="checkbox"></label>
-  <label class="choix"><span>Qualité</span><select id="qualite"><option value="legere">Légère</option><option value="normale" selected>Normale</option><option value="haute">Haute</option><option value="ultra">Ultra</option></select></label>
-  <div class="ligne"><button id="photo" type="button">Photo</button><button id="plein" type="button">Plein écran</button></div>
-
-  <p class="aide">Glisser pour regarder. ZQSD ou flèches pour marcher, Maj pour accélérer. En survol, A et E pour descendre et monter. H masque l'interface.</p>
-  <p class="aide">Données : Open-Meteo, © contributeurs OpenStreetMap, Esri World Imagery, Terrain Tiles (AWS), foudre EUMETSAT MTG, radar RainViewer, cyclones GDACS, alertes NWS. Modèles 3D et textures : <a href="https://polyhaven.com" target="_blank" rel="noopener" style="color:inherit">Poly Haven</a> (CC0). Sons : Moodist et Wikimedia Commons, <a href="sons/CREDITS.md" target="_blank" style="color:inherit">auteurs et licences</a>.</p>
+  <div data-panneau="affichage" hidden>
+    <label class="choix" id="lignePhares" hidden><span data-t>Phares</span><input id="phares" type="checkbox" checked></label>
+    <label class="choix" id="ligneEssuie" hidden><span data-t>Essuie-glaces</span><input id="essuie" type="checkbox" checked></label>
+    <label class="choix" id="ligneLampe" hidden><span data-t>Lumière intérieure</span><input id="lampe" type="checkbox" checked></label>
+    <label class="choix"><span data-t>Qualité</span><select id="qualite"><option value="legere" data-t>Légère</option><option value="normale" data-t>Normale</option><option value="haute" data-t>Haute</option><option value="ultra" data-t>Ultra</option></select></label>
+    <label class="choix"><span data-t>Adoucir les flashs</span><input id="doux" type="checkbox"></label>
+    <label class="choix"><span data-t>Bâtiments</span><input id="batiments" type="checkbox" checked></label>
+    <label class="choix"><span data-t>Lumières artificielles</span><input id="artificielles" type="checkbox" checked></label>
+    <label class="choix"><span data-t>Langue</span><select id="langue"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select></label>
+    <div class="ligne"><button id="photo" type="button" data-t>Photo</button><button id="plein" type="button" data-t>Plein écran</button></div>
+    <button id="vr" class="large" type="button" hidden data-t>Casque VR</button>
+    <button id="installer" class="large" type="button" hidden data-t>Installer l'application</button>
+    <details><summary data-t>Commandes</summary>
+      <h4 data-t>Clavier</h4><p class="aide" data-t>Glisser pour regarder. ZQSD ou flèches pour marcher et conduire, Maj pour accélérer, Espace pour freiner. En survol, A et E pour descendre et monter. L allume les phares, H masque l'interface.</p>
+      <h4 data-t>Tactile</h4><p class="aide" data-t>Glisser pour regarder, le rond à gauche pour avancer. En voiture : flèches à gauche, pédales à droite.</p>
+      <h4 data-t>Manette</h4><p class="aide" data-t>Stick gauche pour avancer, stick droit pour regarder. Gâchettes : accélérer et freiner. LB et RB changent de vue, A déclenche un éclair, X les essuie-glaces, Y les phares, Start ouvre les réglages.</p>
+      <h4 data-t>Casque VR</h4><p class="aide" data-t>Dans un casque : stick gauche pour avancer, stick droit pour tourner, gâchette pour un éclair, A ou X pour changer de vue.</p>
+    </details>
+    <button class="large" type="button" data-ouvre-credits data-t>Crédits</button>
+  </div>
 </aside>
 
-<section id="carte" role="dialog" aria-modal="true" aria-label="Carte météo" hidden>
+<dialog id="credits" aria-labelledby="titreCredits">
+  <header><h2 id="titreCredits">Stormscape</h2><button id="fermerCredits" type="button" data-t-aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <section class="auteurs">
+    <div><h3 data-t>Programmation, rendu et son</h3><p class="noms">Claude Opus 5.6<br>Claude Sonnet 5.6</p><p class="aide">Anthropic, <span data-t>sous la direction du propriétaire du projet</span></p></div>
+    <div><h3 data-t>Conception et idée</h3><p class="noms" data-t>Le propriétaire du projet</p></div>
+  </section>
+  <h3 data-t>Données</h3>
+  <dl>
+    <dt data-t>Météo et prévisions</dt><dd><a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0), <a href="https://api.met.no">MET Norway</a></dd>
+    <dt data-t>Nuages vus de l'espace</dt><dd><a href="https://view.eumetsat.int">EUMETSAT</a>, <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a> (Himawari, GOES)</dd>
+    <dt data-t>Radar de pluie</dt><dd><a href="https://www.rainviewer.com">RainViewer</a></dd>
+    <dt data-t>Foudre</dt><dd>EUMETSAT MTG Lightning Imager</dd>
+    <dt data-t>Cyclones et alertes</dt><dd><a href="https://www.gdacs.org">GDACS</a>, <a href="https://www.weather.gov">US National Weather Service</a></dd>
+    <dt data-t>Rues, bâtiments, tunnels, eau</dt><dd><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL)</dd>
+    <dt data-t>Images aériennes</dt><dd>Esri World Imagery, Maxar, Earthstar Geographics, GIS User Community</dd>
+    <dt data-t>Relief</dt><dd><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, AWS)</dd>
+  </dl>
+  <h3 data-t>Modèles et textures</h3>
+  <dl>
+    <dt data-t>Modèles 3D et textures</dt><dd><a href="https://polyhaven.com">Poly Haven</a> (CC0). <a href="modeles/CREDITS.md" data-t>Détail des licences</a></dd>
+  </dl>
+  <h3 data-t>Enregistrements</h3>
+  <dl>
+    <dt data-t>Tonnerres</dt><dd>Freesound (CC0), Wikimedia Commons : Delorean76 (CC BY-SA 3.0), Richard Humphries (CC BY 4.0)</dd>
+    <dt data-t>Pluie, vent, vagues</dt><dd><a href="https://github.com/remvze/moodist">Moodist</a>. <a href="sons/CREDITS.md" data-t>Détail des licences</a></dd>
+  </dl>
+  <h3 data-t>Bibliothèques</h3>
+  <dl>
+    <dt data-t>Affichage 3D</dt><dd><a href="https://threejs.org">three.js</a> (MIT)</dd>
+    <dt data-t>Carte</dt><dd><a href="https://leafletjs.com">Leaflet</a> (BSD-2)</dd>
+  </dl>
+</dialog>
+
+<section id="carte" role="dialog" aria-modal="true" data-t-aria-label="Carte météo" hidden>
   <div id="fondCarte"></div>
   <div id="outilsCarte">
-    <form id="rechercheCarte"><input id="villeCarte" type="search" placeholder="Ville" aria-label="Ville" autocomplete="off"><button type="submit">Chercher</button></form>
+    <form id="rechercheCarte"><input id="villeCarte" type="search" data-t-placeholder="Ville" data-t-aria-label="Ville" autocomplete="off"><button type="submit" data-t>Chercher</button></form>
     <p id="infoCarte" role="status"></p>
-    <label><input type="checkbox" data-couche="radar" checked> Pluie (radar)</label>
-    <label><input type="checkbox" data-couche="foudre" checked> Foudre <small>Europe, Afrique</small></label>
-    <label><input type="checkbox" data-couche="nuages"> Nuages (satellite)</label>
-    <label><input type="checkbox" data-couche="mesures" checked> Température et vent <small>km/h</small></label>
-    <p class="legende"><span>Pluie faible</span><i></i><span>forte</span></p>
+    <label><input type="checkbox" data-couche="radar" checked> <span data-t>Pluie (radar)</span></label>
+    <label><input type="checkbox" data-couche="foudre" checked> <span data-t>Foudre</span> <small data-t>Europe, Afrique</small></label>
+    <label><input type="checkbox" data-couche="nuages"> <span data-t>Nuages (satellite)</span></label>
+    <label><input type="checkbox" data-couche="mesures" checked> <span data-t>Température et vent</span> <small>km/h</small></label>
+    <p class="legende"><span data-t>Pluie faible</span><i></i><span data-t>forte</span></p>
   </div>
-  <button id="fermerCarte" type="button">Fermer</button>
-  <div id="temporel"><button id="lecture" type="button" disabled>Lecture</button><input id="instant" type="range" min="0" max="6" step="1" value="6" aria-label="Heure du radar"><output id="heureRadar">Chargement…</output></div>
+  <button id="fermerCarte" type="button" data-t>Fermer</button>
+  <div id="temporel"><button id="lecture" type="button" disabled data-t>Lecture</button><input id="instant" type="range" min="0" max="6" step="1" value="6" data-t-aria-label="Heure du radar"><output id="heureRadar"></output></div>
 </section>
 
 <script src="lib/three.min.js"></script>
 <script src="js/util.js"></script>
+<script src="js/langue.js"></script>
 <script src="js/meteo.js"></script>
 <script src="js/rendu.js"></script>
 <script src="js/modeles.js"></script>
 <script src="js/arbres.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/quartier.js"></script>
+<script src="js/routes.js"></script>
+<script src="js/batiments.js"></script>
 <script src="js/nuages.js"></script>
 <script src="js/ciel.js"></script>
+<script src="js/satellite.js"></script>
 <script src="js/effets.js"></script>
 <script src="sons/liste.js"></script>
+<script src="sons/tonnerres.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/grele.js"></script>
 <script src="js/tornade.js"></script>
@@ -125,6 +230,13 @@
 <script src="js/habitacles.js"></script>
 <script src="js/son.js"></script>
 <script src="js/son-origine.js"></script>
+<script src="js/tonnerre.js"></script>
+<script src="js/conduite.js"></script>
+<script src="js/bord.js"></script>
+<script src="js/commandes.js"></script>
+<script src="js/vr.js"></script>
+<script src="js/relais.js"></script>
+<script src="js/interface.js"></script>
 <script src="js/principal.js"></script>
 </body>
 </html>

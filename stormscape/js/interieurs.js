@@ -185,35 +185,10 @@
     ajout(this.tube([0.2, 0.5, 0.8, 1].map((x) => V(c + x * 0.69, -0.318 - 0.016 * Math.pow(x, 3), -0.585 - 0.045 * Math.pow(x, 3))), 0.005, chrome, 40));
     // casquette et compteurs
     ajout(this.nappe((u, v) => { const a = Math.PI * u; return [0.178 * Math.cos(a), -0.262 + 0.085 * Math.pow(Math.sin(a), 0.7), lerp(-0.84, -0.575 - 0.02 * Math.abs(Math.cos(a)), v)]; }, 40, 8, noir));
-    const cadrans = this.toile(1024, 448, (x, l, h) => {
-      x.fillStyle = '#020304'; x.fillRect(0, 0, l, h);
-      for (const [cx, max, pas, t] of [[250, 220, 20, 'km/h'], [774, 7, 1, 'tr/min ×1000']]) {
- x.strokeStyle = '#1c2a36'; x.lineWidth = 8; x.beginPath(); x.arc(cx, 232, 188, 2.3, 7.13); x.stroke();
- x.fillStyle = '#dfe9f2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '500 27px sans-serif';
- const N = max / pas;
- for (let i = 0; i <= N * 2; i++) {
-          const a = 2.3 + 4.83 * i / (N * 2), gros = i % 2 === 0;
-   x.strokeStyle = gros ? '#e8f0f6' : '#6b7f90'; x.lineWidth = gros ? 4 : 2; x.beginPath(); x.moveTo(cx + Math.cos(a) * 182, 232 + Math.sin(a) * 182); x.lineTo(cx + Math.cos(a) * (gros ? 160 : 170), 232 + Math.sin(a) * (gros ? 160 : 170)); x.stroke();
-   if (gros) x.fillText(i / 2 * pas, cx + Math.cos(a) * 134, 232 + Math.sin(a) * 134);
-        }
-        x.fillStyle = '#7f93a5'; x.font = '20px sans-serif'; x.fillText(t, cx, 318);
-        const a = t === 'km/h' ? 2.3 : 2.3 + 4.83 * 0.8 / 7;
-        x.strokeStyle = '#ff4a26'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx, 232); x.lineTo(cx + Math.cos(a) * 158, 232 + Math.sin(a) * 158); x.stroke();
- x.fillStyle = '#15181b'; x.beginPath(); x.arc(cx, 232, 28, 0, 7); x.fill();
-      }
-      x.fillStyle = '#9fd0ff'; x.font = '500 34px sans-serif'; x.fillText('P', 512, 190); x.fillStyle = '#8796a3'; x.font = '24px sans-serif'; x.fillText('48 213 km', 512, 270);
-    });
+    const cadrans = (this.texCadrans = this.toile(768, 336, () => {}));
     const cd = new T.Mesh(new T.PlaneGeometry(0.315, 0.138), this.matiere([1, 1, 1], { image: cadrans, emission: 0.16, brillant: 0.5 })); cd.position.set(0, -0.247, -0.66); cd.rotation.x = -0.2; ajout(cd);
-    // écran central : carte routière
-    const carte = this.toile(1024, 560, (x, l, h) => {
-      x.fillStyle = '#101820'; x.fillRect(0, 0, l, h);
-      const r = O.util.hasard(12);
-      for (let i = 0; i < 40; i++) { x.fillStyle = i % 5 ? '#16212b' : '#14302a'; x.fillRect(r() * l, r() * h, 60 + r() * 130, 40 + r() * 110); }
-      for (let i = 0; i < 16; i++) { x.strokeStyle = i < 3 ? '#8b7a4a' : '#3b4a58'; x.lineWidth = i < 3 ? 13 : 6; x.beginPath(); let a = r() * l, b = r() * h; x.moveTo(a, b); for (let k = 0; k < 5; k++) { a += (r() - 0.5) * 500; b += (r() - 0.5) * 340; x.lineTo(a, b); } x.stroke(); }
-      x.strokeStyle = '#3f9bff'; x.lineWidth = 15; x.lineJoin = 'round'; x.beginPath(); x.moveTo(512, 560); x.lineTo(512, 330); x.lineTo(660, 210); x.lineTo(690, 0); x.stroke();
-      x.fillStyle = '#fff'; x.beginPath(); x.moveTo(512, 296); x.lineTo(536, 356); x.lineTo(512, 342); x.lineTo(488, 356); x.fill();
-      x.fillStyle = 'rgba(6,10,14,.85)'; x.fillRect(0, 0, l, 64); x.fillStyle = '#dfe8ef'; x.font = '500 32px sans-serif'; x.textBaseline = 'middle'; x.fillText('Navigation', 28, 33);
-    });
+    // écran central : la vraie carte du lieu, redessinée en roulant
+    const carte = (this.texGPS = this.toile(560, 306, () => {}));
     const ecran = this.rond(0.262, 0.152, 0.018, 0.009, laque, c, -0.2, -0.628), im = new T.Mesh(new T.PlaneGeometry(0.242, 0.132), this.matiere([1, 1, 1], { image: carte, emission: 0.13, brillant: 0.7 })); im.position.z = 0.0095; ecran.add(im); ecran.rotation.x = -0.14; ajout(ecran);
     // aérateurs à lamelles
     for (const [x, l] of [[c - 0.085, 0.13], [c + 0.085, 0.13], [c - 0.6, 0.12], [c + 0.6, 0.12]]) {
@@ -244,7 +219,7 @@
       const co = this.rond(0.12, 0.014, 0.016, 0.007, gris, s * 0.13, 0.03, -0.075); co.rotation.z = s * 0.15; vol.add(co);
     }
     vol.add(this.tube([V(0, -0.045, 0.004), V(0, -0.11, 0), V(0, -0.172, 0)], 0.019, noir, 16));
-    vol.position.set(0, -0.345, -0.43); vol.rotation.x = -0.42; ajout(vol);
+    this.volant = vol; vol.position.set(0, -0.345, -0.43); vol.rotation.x = -0.42; ajout(vol);
     // rétroviseur
     const ret = this.rond(0.25, 0.07, 0.03, 0.015, laque, c, 0.2, -0.42), gl = this.rond(0.232, 0.054, 0.006, 0.003, chrome, 0, 0, 0.0145); ret.add(gl); ret.rotation.y = -0.22; ajout(ret, this.cyl(0.006, 0.01, 0.09, laque, c, 0.27, -0.425));
     // sièges : assise, dossier, maintiens latéraux, appuie-tête

@@ -19,33 +19,35 @@
       this.uVilles = { value: this.noir };
       this.uMasque = { value: this.noir };
       this.uMasqueOk = { value: 0 };
+      this.uCar = { value: this.noir };
+      this.uVilC = { value: new T.Vector2() };
       this.pixels = null;
     }
 
     async charger(proj, annule) {
-      const rel = proj.grille(13, 4);
-      const loin = proj.grille(14, 8);
-      const pres = proj.grille(17, 8);
-      const demi = Math.min(-rel.minX, -rel.minZ, rel.minX + rel.cote, rel.minZ + rel.cote) * 0.995;
-
-      const [alt, cLoin, cPres] = await Promise.all([
-        this.lireRelief(rel, proj),
-        this.lireSatellite(loin),
-        this.lireSatellite(pres)
-      ]);
+      const d = await this.preparer(proj);
       if (annule()) return false;
-      this.detruire();
+      await this.installer(d);
+      return true;
+    }
+
+    // Téléchargements seuls : rien ne change à l'écran tant qu'installer n'est pas appelé
+    async preparer(proj) {
+      const rel = proj.grille(13, 4), loin = proj.grille(14, 8), pres = proj.grille(17, 8);
+      const demi = Math.min(-rel.minX, -rel.minZ, rel.minX + rel.cote, rel.minZ + rel.cote) * 0.995;
+      const [alt, cLoin, cPres] = await Promise.all([this.lireRelief(rel, proj), this.lireSatellite(loin), this.lireSatellite(pres)]);
+      return { rel, loin, pres, demi, alt, cLoin, cPres };
+    }
+
+    async installer({ rel, loin, pres, demi, alt, cLoin, cPres }, garderVilles, doux) {
+      this.detruire(garderVilles);
       this.demi = demi;
       this.source = alt.reel ? 'réel' : 'inventé';
       this.satellite = cPres.ok > 0 || cLoin.ok > 0;
       this.pres = pres;
-      try {
-        this.pixels = cPres.ok > 20 ? cPres.ctx.getImageData(0, 0, 2048, 2048).data : null;
-      } catch (e) {
-        this.pixels = null;
-      }
-      this.construire(alt, rel, loin, pres, cLoin, cPres);
-      return true;
+      try { this.pixels = cPres.ok > 20 ? cPres.ctx.getImageData(0, 0, 2048, 2048).data : null; } catch (e) { this.pixels = null; }
+      if (doux) await O.util.pause();
+      await this.construire(alt, rel, loin, pres, cLoin, cPres, doux);
     }
 
     async lireRelief(g, proj) {
@@ -98,7 +100,7 @@
       return { c, ctx, ok };
     }
 
-    construire(alt, rel, loin, pres, cLoin, cPres) {
+    async construire(alt, rel, loin, pres, cLoin, cPres, doux) {
       const lire = (x, z) => {
  const u = clamp((x - rel.minX) / rel.cote * alt.w - 0.5, 0, alt.w - 1.001);
         const v = clamp((z - rel.minZ) / rel.cote * alt.w - 0.5, 0, alt.w - 1.001);
@@ -125,6 +127,7 @@
         pos[k * 3 + 1] = this.haut[k];
         pos[k * 3 + 2] = axe[j];
       }
+      if (doux) await O.util.pause();
       const idx = new Uint32Array(N * N * 6);
       let q = 0;
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -137,6 +140,7 @@
       geo.setAttribute('aBrut', new T.BufferAttribute(brut, 1));
       geo.setIndex(new T.BufferAttribute(idx, 1));
       geo.computeVertexNormals();
+      if (doux) await O.util.pause();
 
       const texture = (c) => {
         const t = new T.CanvasTexture(c);
@@ -156,17 +160,19 @@
           uLoin: { value: new T.Vector3(loin.minX, loin.minZ, loin.cote) },
           uPres: { value: this.zonePres },
    uPresOk: { value: cPres.ok > 20 ? 1 : 0 },
-          tHe: O.obj.texture('leafy_grass').d, tHeN: O.obj.texture('leafy_grass').n, tFo: O.obj.texture('forrest_ground_01').d, tFoN: O.obj.texture('forrest_ground_01').n,
+          tCar: this.uCar, uVilC: this.uVilC, tHe: O.obj.texture('leafy_grass').d, tHeN: O.obj.texture('leafy_grass').n, tFo: O.obj.texture('forrest_ground_01').d, tFoN: O.obj.texture('forrest_ground_01').n,
            uDemi: { value: this.demi }, tVilles: this.uVilles, tMasque: this.uMasque, uMasqueOk: this.uMasqueOk
  },
         vertexShader: /* glsl */`
    attribute float aBrut; varying vec3 vP; varying vec3 vN; varying float vB;
    void main(){ vP=position; vN=normal; vB=aBrut; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
-        fragmentShader: O.obj.GLSL + /* glsl */`uniform sampler2D tHe,tHeN,tFo,tFoN;
+        fragmentShader: O.obj.GLSL + /* glsl */`uniform sampler2D tHe,tHeN,tFo,tFoN,tCar; uniform vec2 uVilC;
           uniform sampler2D tLoin,tPres; uniform vec3 uLoin,uPres; uniform float uPresOk,uDemi,uMasqueOk; uniform sampler2D tVilles,tMasque;
           varying vec3 vP; varying vec3 vN; varying float vB;
           void main(){
      float dist=length(vP-cameraPosition);
+      // la chaussée et les trémies remplacent le terrain : le relief ne peut plus recouper une route
+      vec2 uk=(vP.xz+1000.)/2000.; if(max(abs(uk.x-.5),abs(uk.y-.5))<.497){ vec2 k2=texture2D(tCar,uk).rg*255.; if(k2.y>110.||(k2.x>72.&&dist<420.)) discard; }
      vec3 s=texture2D(tLoin,(vP.xz-uLoin.xy)/uLoin.z).rgb;
      vec2 up=(vP.xz-uPres.xy)/uPres.z; vec2 e=min(up,1.-up);
      float k=smoothstep(0.,.06,min(e.x,e.y))*uPresOk;
@@ -174,7 +180,7 @@
      vec3 N=normalize(vN);
      float bleu=smoothstep(-.01,.05,s.b-s.r);
      float eau=smoothstep(1.2,.2,vB)*max(bleu,smoothstep(-.3,-1.5,vB)*smoothstep(-.05,0.,s.b-s.r));
-     float lac=0.; vec2 um=(vP.xz+700.)/1400.;
+     float lac=0.; vec2 um=(vP.xz+1000.)/2000.;
      if(uMasqueOk>.5&&max(abs(um.x-.5),abs(um.y-.5))<.499) lac=texture2D(tMasque,um).b;
      eau=max(eau,lac);
             vec3 a=versLin(s);
@@ -219,7 +225,7 @@ vec2 vh=normalize(cameraPosition.xz-q+.01);
      a=greler(a,vP.xz,dist,uGreleSol*(1.-eau)); vec3 c=eclairer(a,normalize(Nn),vP,reflet);
      // lumières estimées des quartiers éloignés, la nuit
      float sat=max(s.r,max(s.g,s.b))-min(s.r,min(s.g,s.b));
-     vec2 uv9=(vP.xz+9000.)/18000.; float urb=max(abs(uv9.x-.5),abs(uv9.y-.5))<.499?texture2D(tVilles,uv9).r*(1.-eau):0.;
+     vec2 uv9=(vP.xz-uVilC+9000.)/18000.; float urb=max(abs(uv9.x-.5),abs(uv9.y-.5))<.499?texture2D(tVilles,uv9).r*(1.-eau):0.;
             vec2 cl=vP.xz/34.; vec2 ci=floor(cl); float hh=h21(ci);
      float pt=smoothstep(.13,.0,length(fract(cl)-.25-.5*vec2(h21(ci+5.),h21(ci+9.))));
      float lg=smoothstep(600.,1200.,length(vP.xz));
@@ -273,7 +279,7 @@ vec2 vh=normalize(cameraPosition.xz-q+.01);
       t.minFilter = T.LinearFilter;
       u.value = t;
     }
-    poserVilles(c) { this.poserTexture(this.uVilles, c); }
+    poserVilles(c) { this.poserTexture(this.uVilles, c); this.uVilC.value.set(0, 0); }
     poserMasque(c) { this.poserTexture(this.uMasque, c); this.uMasqueOk.value = c ? 1 : 0; }
 
     // Mer : altitude nulle ou négative et teinte plus bleue que rouge vue du ciel
@@ -285,13 +291,14 @@ vec2 vh=normalize(cameraPosition.xz-q+.01);
       return c ? c[2] > c[0] + (h < -1 ? -0.03 : 0.01) : h < -0.5;
     }
 
-    detruire() {
-      this.poserVilles(null);
+    detruire(garderVilles) {
+      if (!garderVilles) this.poserVilles(null);
+      this.uCar.value = this.noir;
       this.poserMasque(null);
       if (!this.maille) return;
       this.scene.remove(this.maille);
       this.maille.geometry.dispose();
-      this.maille.material.dispose();
+      O.util.jeter(this.maille.material);
       this.texLoin.dispose();
       this.texPres.dispose();
       this.maille = null;

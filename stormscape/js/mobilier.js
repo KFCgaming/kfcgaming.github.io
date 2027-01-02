@@ -167,7 +167,8 @@
 
     // ---------- Répartition ----------
     garnir(routes) {
-      const q = this.quartier, r = hasard(4242), l = (this.objets = []), h = (x, z) => this.terrain.hauteur(x, z);
+      let r = hasard(4242);
+      const q = this.quartier, l = (this.objets = []), h = (x, z) => this.terrain.hauteur(x, z);
       const poser = (t, x, z, a, e, dy) => l.push({ t, x, z, y: h(x, z) + (dy || 0), a, e: e || 1, c: PEINTURES[Math.floor(r() * PEINTURES.length)] });
       const places = [q.placeRue(false), q.placeRue(true)];
       const loin = (x, z, d) => places.every((p) => Math.hypot(p.x - x, p.z - z) > d);
@@ -176,6 +177,7 @@
       for (const c of routes) {
         if (!/^(secondary|tertiary|residential|unclassified|living_street|pedestrian)$/.test(c.type) || c.invente) continue;
         const pieton = c.type === 'pedestrian';
+        r = hasard((c.id || 7) % 4294967291);
         for (let i = 0; i < c.p.length - 1; i++) {
    const a = c.p[i], b = c.p[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
           for (const cote of [-1, 1]) for (let s = 7; s < L - 7; s += 5.6) {
@@ -204,6 +206,7 @@ poser('bac', x, z, face, 1.05, 0.08);
       }
       // sous-bois : autour des arbres hors des rues
       for (const a of q.arbres) {
+        r = hasard(Math.floor(a.g * 4294967295));
         const pres = (d0, d1) => { const t = r() * 6.28, d = d0 + (d1 - d0) * r(); return [a.x + Math.cos(t) * d, a.z + Math.sin(t) * d]; };
         const ok = (x, z) => !q.estRoute(x, z) && !q.estEau(x, z) && !q.estBati(x, z);
         const mettre = (p, n, d0, d1, t, e0, e1, dy) => { for (let i = 0; i < n; i++) if (r() < p) { const [x, z] = pres(d0, d1); if (ok(x, z)) poser(t(), x, z, r() * 6.28, lerp(e0, e1, r()), dy); } };
@@ -215,7 +218,23 @@ poser('bac', x, z, face, 1.05, 0.08);
         mettre(0.05, 1, 2, 5, () => 'roche', 2.5, 7, -0.05);
         mettre(0.03, 1, 2.5, 5, () => 'souche', 0.6, 0.95);
       }
+      this.grille = new Map();
+      for (const o of l) if (o.t === 'voiture' || o.t === 'bachee') for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = Math.floor(o.x / 6) + i + ',' + (Math.floor(o.z / 6) + j); if (!this.grille.has(k)) this.grille.set(k, []); this.grille.get(k).push(o); }
       this.pos.set(1e9, 0, 0);
+    }
+
+    degager(x, z, r) {
+      const reste = this.objets.filter((o) => (o.t !== 'voiture' && o.t !== 'bachee') || Math.hypot(o.x - x, o.z - z) > r);
+      if (reste.length === this.objets.length) return;
+      const otes = new Set(this.objets); reste.forEach((o) => otes.delete(o));
+      this.objets = reste;
+      if (this.grille) for (const [k, l] of this.grille) this.grille.set(k, l.filter((o) => !otes.has(o)));
+      this.pos.set(1e9, 0, 0);
+    }
+
+    bloque(x, z) {
+      for (const o of this.grille ? this.grille.get(Math.floor(x / 6) + ',' + Math.floor(z / 6)) || [] : []) { const dx = x - o.x, dz = z - o.z, s = Math.sin(o.a), c = Math.cos(o.a); if (Math.abs(dx * c - dz * s) < 0.9 && Math.abs(dx * s + dz * c) < 2.1) return true; }
+      return false;
     }
 
     // Foyer et table devant la tente ; renvoie les zones à garder sans herbe

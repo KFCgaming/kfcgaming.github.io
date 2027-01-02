@@ -314,6 +314,18 @@ else { p.xz+=D*position.y*S*.27; p.y+=H+S*(.16-.08*position.y); n=normalize(vec3
       this.actif = true;
     }
 
+    decaler(dx, dy, dz) {
+      const di = Math.round(dx / CASE), dj = Math.round(dz / CASE), neuf = new Map(), ex = this.exclure;
+      for (const [k, c] of this.cases) {
+        const [i, j] = k.split(',').map(Number);
+        for (const [t, pas] of [[c.brins, 8], [c.fleurs, 12], [c.galets, 8], [c.roches, 8], [c.feuilles, 8]]) for (let n = 0; n < t.length; n += pas) { t[n] -= dx; t[n + 1] -= dy; t[n + 2] -= dz; }
+ c.vieux = true; neuf.set(i - di + ',' + (j - dj), c);
+      }
+      this.placer(ex);
+      this.cases = neuf;
+    }
+    get pas() { return CASE; }
+
     // 0 = minéral, 1 = végétal ; sec = herbe jaunie ou terre
     sol(x, z) {
       const c = this.terrain.couleur(x, z);
@@ -436,7 +448,8 @@ else { p.xz+=D*position.y*S*.27; p.y+=H+S*(.16-.08*position.y); n=normalize(vec3
         if (d > R) continue;
  const cle = i + ',' + j, c = this.cases.get(cle);
         // marge de 2 m : la case est encore complète au prochain assemblage
-        if (c) liste.push({ c, d: Math.max(0, d - 2) }); else manque.push({ i, j, d, cle });
+        if (c) liste.push({ c, d: Math.max(0, d - 2) });
+        if (!c || c.vieux) manque.push({ i, j, d: c ? d + 1000 : d, cle, ancien: c });
       }
       manque.sort((a, b) => a.d - b.d);
       const t0 = performance.now();
@@ -445,7 +458,8 @@ else { p.xz+=D*position.y*S*.27; p.y+=H+S*(.16-.08*position.y); n=normalize(vec3
         if (faits && performance.now() - t0 > 5) break;
         const c = this.creerCase(m.i, m.j);
  this.cases.set(m.cle, c);
- liste.push({ c, d: Math.max(0, m.d - 2) });
+ const vu = m.ancien && liste.find((x) => x.c === m.ancien);
+        if (vu) vu.c = c; else liste.push({ c, d: Math.max(0, m.d - 2) });
         faits++;
       }
       this.incomplet = faits < manque.length;

@@ -150,13 +150,21 @@ if(net>.3) g+=(coulantes(vU,19.,q*.75)+coulantes(vU+5.1,31.,q*.6))*smoothstep(.3
       this.uInt.uLampe.value.copy(l.applyAxisAngle(V(0, 1, 0), cap));
     }
 
+    // La voiture en mouvement : l'habitacle suit l'assiette de la caisse
+    orienter(rot, p) {
+      const g = this.groupes.voiture; if (!g) return;
+      g.quaternion.copy(rot);
+      this.capot.position.set(p.x, p.y, p.z); this.capot.quaternion.copy(rot);
+      this.uInt.uOuvre.value.set(0, 0.25, -1).applyQuaternion(rot).normalize();
+      this.uInt.uLampe.value.set(0.37, -0.3, -0.45).applyQuaternion(rot);
+    }
+
     taille(l, h) { this.uTaille.value.set(l, h); this.camera.aspect = l / h; this.camera.updateProjectionMatrix(); }
 
     maj(dt, e, camera, lampe) {
       if (!this.mode) return;
-      this.camera.quaternion.copy(camera.quaternion);
-      this.camera.fov = camera.fov;
-      this.camera.updateProjectionMatrix();
+      if (!this.vr) this.camera.quaternion.copy(camera.quaternion);
+      if (!this.vr) { this.camera.fov = camera.fov; this.camera.updateProjectionMatrix(); }
       const n = O.rendu.U.uNuit.value, eau = Math.min(1, Math.pow(e.pluie / 22, 0.45) * (e.pluie > 0.05 ? 1 : 0));
       const u = this.uVitre;
       u.uEau.value = lerp(u.uEau.value, eau, 1 - Math.exp(-dt / (eau > u.uEau.value ? 3 : 14)));

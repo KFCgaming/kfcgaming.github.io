@@ -101,6 +101,25 @@
     return textures.get(id);
   }
 
+  // Tableau de textures : un seul maillage peut changer de matière d'un mur à l'autre
+  let tableau = null;
+  function couches(ids) {
+    if (tableau) return tableau;
+    const n = matchMedia('(pointer: coarse)').matches ? 512 : 1024, neutre = (v) => { const t = new T.DataArrayTexture(new Uint8Array(v), 1, 1, 1); t.needsUpdate = true; return t; };
+    tableau = { d: { value: neutre([140, 140, 140, 255]) }, n: { value: neutre([128, 128, 255, 255]) }, ok: { value: 0 } };
+    (async () => {
+      const D = new Uint8Array(n * n * 4 * ids.length).fill(140), N = new Uint8Array(n * n * 4 * ids.length);
+      for (let i = 0; i < N.length; i += 4) { N[i] = N[i + 1] = 128; N[i + 2] = N[i + 3] = 255; }
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      const peindre = async (src, dest, k) => { const im = new Image(); im.src = src; await im.decode(); x.drawImage(im, 0, 0, n, n); dest.set(x.getImageData(0, 0, n, n).data, n * n * 4 * k); await new Promise((r) => setTimeout(r, 0)); };
+      for (let k = 0; k < ids.length; k++) try { const m = await lire('tex_' + ids[k], true); await peindre(m.diff, D, k); await peindre(m.nor, N, k); } catch (e) { console.warn('Texture ignorée :', e.message); }
+      for (const [cle, d] of [['d', D], ['n', N]]) { const t = new T.DataArrayTexture(d, n, n, ids.length); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropie; t.needsUpdate = true; tableau[cle].value = t; }
+      tableau.ok.value = 1;
+    })();
+    return tableau;
+  }
+
   // Matière d'un modèle posé dans le monde, en exemplaires multiples
   function matMonde(m, o) {
     o = o || {};
@@ -138,5 +157,5 @@
     });
   }
 
-  O.obj = { GLSL, modele, extraire, texture, matMonde, BLANC, PLAT, regler: (a) => { anisotropie = Math.min(a, 8); } };
+  O.obj = { GLSL, couches, modele, extraire, texture, matMonde, BLANC, PLAT, regler: (a) => { anisotropie = Math.min(a, 8); } };
 })();

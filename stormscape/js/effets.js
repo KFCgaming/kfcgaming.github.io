@@ -7,8 +7,9 @@
 
   const LUMIERE = /* glsl */`
     uniform vec3 uAmbHaut,uCFlash; uniform vec4 uFlash; uniform vec4 uLampes[${O.rendu.NB_LAMPES}];
+    uniform vec4 uPhare; uniform vec3 uPhareDir;
     vec3 lumiere(vec3 p){
-      vec3 l=uAmbHaut*1.15;
+      vec3 l=uAmbHaut*1.15; vec3 dp=p-uPhare.xyz; float ap=dot(dp,uPhareDir); if(uPhare.w>.01&&ap>.5){ float la=length(dp-uPhareDir*ap); l+=vec3(1.,.95,.86)*uPhare.w*9.*exp(-pow(la/(ap*.34+.5),2.))/(3.+ap*ap*.1); }
       for(int i=0;i<${O.rendu.NB_LAMPES};i++){ vec3 d=uLampes[i].xyz-p; l+=vec3(1.,.62,.28)*uLampes[i].w*5./(5.+dot(d,d)); }
       float df=length(uFlash.xyz-p); return l+uCFlash*uFlash.w*2./(1.+pow(df/2600.,2.));
     }`;
@@ -310,6 +311,13 @@
 
   class FoudreReelle {
     constructor() { this.oublier(); }
+    // répartit les éclairs sur les cellules orageuses vues par le radar
+    parRadar(radar, orage, cape) {
+      if (this.etat === 'active') return;
+      const r = radar.eclairs(orage, cape);
+      if (!r.nombre && orage > 0) return;
+      this.file = r.file; this.nombre = r.nombre; this.proche = r.proche; this.etat = 'radar';
+    }
     oublier() {
       this.etat = 'inactive';
       this.file = [];

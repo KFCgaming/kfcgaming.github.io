@@ -19,12 +19,14 @@
     uVille: { value: 0 }, // lumières artificielles
     uCFlash: { value: new T.Color(0.72, 0.8, 1) },
     uHoule: { value: new T.Vector2(1, 0) },
-    uGreleSol: { value: 0 },
+    uGreleSol: { value: 0 }, uPlafond: { value: 0 },
     uPluie: { value: 0 },
     uNuit: { value: 0 },
     uVent: { value: new T.Vector2(1, 0) },
     // cumuls calculés en JS : évitent les sauts quand le vent change
     uPhase: { value: 0 },
+    // phares : position et allumage, direction
+    uPhare: { value: new T.Vector4(0, -999, 0, 0) }, uPhareDir: { value: new T.Vector3(0, 0, -1) },
     uDerive: { value: new T.Vector2(0, 0) },
     uLampes: { value: Array.from({ length: NB_LAMPES }, () => new T.Vector4(0, -9999, 0, 0)) }
   };
@@ -40,13 +42,20 @@
     uniform float uTemps,uDensite,uMouille,uNeigeSol,uPluie,uNuit;
     uniform vec3 uSoleil,uCouleurSoleil,uAmbHaut,uAmbBas,uBrume;
     uniform vec4 uFlash; uniform vec2 uVent,uDerive,uHoule; uniform vec3 uCFlash; uniform float uVille;
-    uniform vec4 uLampes[${NB_LAMPES}];
-    ${BRUIT}
+    uniform vec4 uLampes[${NB_LAMPES}]; uniform vec4 uPhare; uniform vec3 uPhareDir; uniform float uPlafond;
+${BRUIT}
     
 #define C_FLASH uCFlash
 
     const vec3 C_LAMPE=vec3(1.,.62,.28);
     vec3 versLin(vec3 c){ return pow(max(c,0.),vec3(2.2)); }
+    // feux de croisement : deux faisceaux larges, coupés net vers le haut
+    vec3 phares(vec3 P,out vec3 l){
+      l=vec3(0.); if(uPhare.w<.01) return l; vec3 D=P-uPhare.xyz; float av=dot(D,uPhareDir); if(av<.2) return vec3(0.);
+      vec3 dr=normalize(cross(uPhareDir,vec3(0.,1.,0.))),ha=cross(dr,uPhareDir); float h=dot(D,dr),v=dot(D,ha)/av; float d2=dot(D,D); l=-D*inversesqrt(d2);
+      float a=exp(-pow((h-.66)/av*2.3,2.))+exp(-pow((h+.66)/av*2.3,2.)); float coupe=smoothstep(.052,.03,v)*.985+.015; float large=exp(-v*v*9.);
+      return vec3(1.,.95,.86)*uPhare.w*a*coupe*large*190./(18.+d2)*smoothstep(130.,70.,av);
+    }
     vec3 eclairer(vec3 alb,vec3 N,vec3 P,float reflet){
       vec3 V=normalize(cameraPosition-P);
       vec3 L=mix(uAmbBas,uAmbHaut,N.y*.5+.5);
@@ -63,6 +72,7 @@
  // le reflet sur sol mouillé s'étire vers l'observateur
         vec3 Hv=normalize(l+V+1e-4); spec+=C_LAMPE*a*pow(max(dot(N,Hv),0.),rug)*9.*reflet;
       }
+      vec3 lp; vec3 ph=phares(P,lp); if(ph.r>.0001){ float nl=max(dot(N,lp),0.); L+=ph*(nl*.9+.05); spec+=ph*pow(max(dot(N,normalize(lp+V+1e-4)),0.),rug)*reflet*1.5; }
       vec3 R=reflect(-V,N); float fr=.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.);
       vec3 ciel=mix(uBrume,uAmbHaut,clamp(R.y*1.4,0.,1.))+C_FLASH*att*.5;
       spec+=ciel*fr*reflet;
@@ -71,7 +81,7 @@
     }
     vec3 brume(vec3 c,vec3 P){
       float d=length(P-cameraPosition);
-      float f=exp(-d*uDensite);
+      float f=exp(-d*uDensite); if(uPlafond>.01&&P.y>600.) f*=1.-uPlafond*smoothstep(640.,1050.,P.y+260.*(fbm2(P.xz*.0016-uDerive*.0016)-.5))*smoothstep(250.,1500.,d);
       vec3 m=(P+cameraPosition)*.5;
       float df=length(uFlash.xyz-m);
       vec3 b=uBrume+C_FLASH*uFlash.w*.55/(1.+pow(df/3200.,2.));

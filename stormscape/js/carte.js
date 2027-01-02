@@ -9,7 +9,7 @@
   const WMS = 'https://view.eumetsat.int/geoserver/wms';
   const IMAGES = 7; // une heure de radar, une image toutes les 10 minutes
   const MAX_POINTS = 30;
-  const virgule = (x, d) => x.toFixed(d || 0).replace('.', ',');
+  const virgule = (x, d) => O.langue.nombre(x, d), t = O.t;
 
   class Carte {
     // aller(lieu) : appelé quand l'utilisateur choisit un point
@@ -50,9 +50,9 @@
       if (!this.cyclones) this.cyclones = L.layerGroup().addTo(this.m);
       this.cyclones.clearLayers();
       for (const c of O.cyclones || []) {
-        const t = document.createElement('span');
- t.textContent = `Cyclone ${c.nom}${c.vent ? `, ${c.vent} km/h` : ''}`;
-        L.circleMarker([c.lat, c.lon], { radius: 13, color: '#ff5a4a', weight: 3, fillOpacity: 0.2, bubblingMouseEvents: true }).bindTooltip(t, { permanent: true, direction: 'right' }).addTo(this.cyclones);
+        const bulle = document.createElement('span');
+ bulle.textContent = `Cyclone ${c.nom}${c.vent ? `, ${c.vent} km/h` : ''}`;
+        L.circleMarker([c.lat, c.lon], { radius: 13, color: '#ff5a4a', weight: 3, fillOpacity: 0.2, bubblingMouseEvents: true }).bindTooltip(bulle, { permanent: true, direction: 'right' }).addTo(this.cyclones);
       }
     }
 
@@ -68,14 +68,14 @@
     creer(lieu) {
       const L = window.L;
       const m = (this.m = L.map('fondCarte', { minZoom: 3, maxZoom: 13, zoomControl: false, worldCopyJump: true, maxBounds: [[-84, -100000], [84, 100000]] }).setView([lieu.lat, lieu.lon], 6));
-      L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(m);
+      L.control.zoom({ position: 'bottomright', zoomInTitle: t('Zoomer'), zoomOutTitle: t('Dézoomer') }).addTo(m);
       m.attributionControl.setPrefix('Leaflet');
       [['nuages', 250], ['radar', 300], ['foudre', 350], ['noms', 450]].forEach(([n, z]) => {
         const p = m.createPane(n);
         p.style.zIndex = z;
         p.style.pointerEvents = 'none';
       });
-      L.tileLayer(ESRI + 'Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Fond Esri' }).addTo(m);
+      L.tileLayer(ESRI + 'Base/MapServer/tile/{z}/{y}/{x}', { attribution: t('Fond Esri') }).addTo(m);
       L.tileLayer(ESRI + 'Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'noms' }).addTo(m);
       const wms = (layers, pane, opacity) => L.tileLayer.wms(WMS, { layers, pane, opacity, format: 'image/png', transparent: true, version: '1.3.0', attribution: 'EUMETSAT' });
       this.couches = {
@@ -110,7 +110,7 @@
         this.montrer(this.images.length - 1);
  $('lecture').disabled = false;
       } catch (e) {
-        $('heureRadar').textContent = 'Radar indisponible';
+        $('heureRadar').textContent = t('Radar indisponible');
         $('lecture').disabled = true;
       }
     }
@@ -126,18 +126,18 @@
       this.rang = i;
       this.images.forEach((x, k) => { if (x.couche) x.couche.setOpacity(k === i ? 0.8 : 0); });
       $('instant').value = i;
-      $('heureRadar').textContent = new Date(f.time * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      $('heureRadar').textContent = new Date(f.time * 1000).toLocaleTimeString(O.langue.region, { hour: '2-digit', minute: '2-digit' });
     }
 
     jouer() {
-      $('lecture').textContent = 'Pause';
+      $('lecture').textContent = t('Pause');
       this.minuteur = setInterval(() => this.montrer((this.rang + 1) % this.images.length), 750);
     }
 
     pause() {
       clearInterval(this.minuteur);
       this.minuteur = null;
-      $('lecture').textContent = 'Lecture';
+      $('lecture').textContent = t('Lecture');
     }
 
     // ---------- Température et vent ----------
@@ -183,25 +183,25 @@
     // ---------- Choix d'un lieu ----------
     async nommer(lat, lon) {
       try {
- const j = await chargerJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=fr&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {}, 8000);
+ const j = await chargerJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=${O.langue.code}&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {}, 8000);
         const a = j.address || {}, nom = a.city || a.town || a.village || a.municipality || a.county || a.state || j.name;
         if (nom) return { nom, detail: [a.state !== nom && a.state, a.country].filter(Boolean).join(', ') };
       } catch (e) { /* en mer ou service injoignable */ }
-      return { nom: `${virgule(lat, 2)} ; ${virgule(lon, 2)}`, detail: 'Point choisi sur la carte' };
+      return { nom: `${virgule(lat, 2)} ; ${virgule(lon, 2)}`, detail: t('Point choisi sur la carte') };
     }
 
     async montrerPoint(pos, connu) {
       const n = ++this.apercu, w = pos.wrap(), L = window.L;
       const boite = document.createElement('div'), titre = document.createElement('strong'), detail = document.createElement('small'), texte = document.createElement('p'), b = document.createElement('button');
       boite.className = 'apercu';
-      titre.textContent = connu ? connu.nom : 'Recherche du lieu…';
+      titre.textContent = connu ? connu.nom : t('Recherche du lieu…');
       detail.textContent = connu ? connu.detail : '';
-      texte.textContent = 'Chargement de la météo…';
+      texte.textContent = t('Chargement de la météo…');
       b.type = 'button';
-      b.textContent = 'Aller ici en 3D';
+      b.textContent = t('Aller ici en 3D');
       let lieu = connu || null;
       b.addEventListener('click', () => {
- const l = lieu || { nom: `${virgule(w.lat, 2)} ; ${virgule(w.lng, 2)}`, detail: 'Point choisi sur la carte' };
+ const l = lieu || { nom: `${virgule(w.lat, 2)} ; ${virgule(w.lng, 2)}`, detail: t('Point choisi sur la carte') };
         this.fermer();
         this.aller({ nom: l.nom, detail: l.detail, lat: w.lat, lon: w.lng });
       });
@@ -211,9 +211,9 @@
       try {
         const j = await chargerJSON(`https://api.open-meteo.com/v1/forecast?latitude=${w.lat.toFixed(4)}&longitude=${w.lng.toFixed(4)}&current=temperature_2m,weather_code,rain,showers,wind_speed_10m,wind_gusts_10m,cloud_cover`);
         const c = j.current, pluie = (c.rain + c.showers) * 3600 / (c.interval || 900);
- texte.textContent = `${O.meteo.LIBELLES[c.weather_code] || 'Conditions variables'}, ${virgule(c.temperature_2m)} °C. Pluie ${virgule(pluie, 1)} mm/h, vent ${virgule(c.wind_speed_10m)} km/h, rafales ${virgule(c.wind_gusts_10m)} km/h.`;
+ texte.textContent = t('{c}, {t} °C. Pluie {p} mm/h, vent {v} km/h, rafales {r} km/h.', { c: t(O.meteo.LIBELLES[c.weather_code] || 'Conditions variables'), t: virgule(c.temperature_2m), p: virgule(pluie, 1), v: virgule(c.wind_speed_10m), r: virgule(c.wind_gusts_10m) });
       } catch (e) {
- texte.textContent = 'Météo indisponible pour ce point.';
+ texte.textContent = t('Météo indisponible pour ce point.');
       }
       await nom;
     }
@@ -224,11 +224,11 @@
       info.textContent = '';
       try {
         const r = await O.meteo.chercherVille(q);
- if (!r.length) { info.textContent = 'Aucune ville trouvée.'; return; }
+ if (!r.length) { info.textContent = t('Aucune ville trouvée.'); return; }
         const p = window.L.latLng(r[0].lat, r[0].lon);
         this.m.setView(p, 8);
         this.montrerPoint(p, r[0]);
-      } catch (e) { info.textContent = 'Recherche impossible.'; }
+      } catch (e) { info.textContent = t('Recherche impossible.'); }
     }
   }
 

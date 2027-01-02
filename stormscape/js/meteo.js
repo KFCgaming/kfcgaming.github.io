@@ -4,7 +4,7 @@
   const O = window.Orage;
   const { clamp, lerp, smooth, bruit2, chargerJSON } = O.util;
 
-  const CHAMPS = ['pluie', 'neige', 'grele', 'vent', 'rafales', 'dir', 'nuages', 'visibilite', 'orage', 'temp', 'humidite', 'tornade', 'oeil'];
+  const CHAMPS = ['pluie', 'neige', 'grele', 'vent', 'rafales', 'dir', 'nuages', 'visibilite', 'orage', 'temp', 'humidite', 'tornade', 'oeil', 'nuagesHauts', 'cape'];
 
   const BASE = {
     pluie: 0,  // mm/h
@@ -19,7 +19,9 @@
     temp: 16,
     humidite: 60,
     tornade: 0,       // 0 à 1
-    oeil: 0    // 1 = dans l'œil du cyclone
+    oeil: 0,   // 1 = dans l'œil du cyclone
+    nuagesHauts: 20, // %
+    cape: 0          // énergie disponible pour l'orage (J/kg)
   };
 
   const AMBIANCES = {
@@ -49,7 +51,9 @@
   };
 
   const ORAGE_CODE = { 95: 0.6, 96: 0.8, 99: 1 };
-  const VARS = 'temperature_2m,relative_humidity_2m,rain,showers,snowfall,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+  const VARS = 'temperature_2m,relative_humidity_2m,rain,showers,snowfall,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cape';
+  const MODELES = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless', 'jma_seamless', 'cma_grapes_global', 'kma_seamless', 'gem_seamless'];
+  const mediane = (l) => { const t = l.filter((x) => x !== null && x !== undefined && Number.isFinite(x)).sort((a, b) => a - b); return t.length ? (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2 : null; };
 
   function convertir(src, i, heures) {
     const v = (k, d) => {
@@ -70,27 +74,55 @@
       orage: ORAGE_CODE[code] || 0,
       temp: v('temperature_2m', 15),
       humidite: v('relative_humidity_2m', 60),
+      nuagesHauts: v('cloud_cover_high', 20),
+      // un cirrus mince ne couvre pas le ciel comme un nuage bas
+      nuagesBas: v('cloud_cover_low', null) === null ? null : Math.max(v('cloud_cover_low', 0), v('cloud_cover_mid', 0) * 0.9),
+      cape: v('cape', 0),
       code
     };
+  }
+
+  // Accord entre les grands centres de prévision : la médiane écarte le modèle qui se trompe seul
+  async function consensus(lat, lon) {
+    const V = ['temperature_2m', 'cloud_cover', 'precipitation', 'wind_speed_10m', 'wind_gusts_10m'];
+    const j = await chargerJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=${V.join(',')}&models=${MODELES.join(',')}&forecast_days=3&timezone=auto&timeformat=unixtime`);
+    const h = j.hourly, n = new Set();
+    const lignes = h.time.map((t, i) => { const r = { t }; for (const v of V) r[v] = mediane(MODELES.map((m) => { const x = h[v + '_' + m] && h[v + '_' + m][i]; if (x !== null && x !== undefined) n.add(m); return x; })); return r; });
+    return { lignes, nombre: n.size };
+  }
+
+  // Institut norvégien : prévision mondiale indépendante, utilisée si la première source ne répond pas
+  async function secours(lat, lon) {
+    const j = await chargerJSON(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
+    const conv = (x) => {
+      const d = x.data.instant.details, s = x.data.next_1_hours || x.data.next_6_hours || {}, h = x.data.next_1_hours ? 1 : 6, p = ((s.details && s.details.precipitation_amount) || 0) / h, c = (s.summary && s.summary.symbol_code) || '', froid = d.air_temperature < 1 || /snow/.test(c), v = d.wind_speed * 3.6, n = d.cloud_area_fraction || 0;
+      const code = /thunder/.test(c) ? 95 : p > 0.1 ? (froid ? (p > 2 ? 75 : 73) : p > 4 ? 65 : p > 1 ? 63 : 61) : d.fog_area_fraction > 50 ? 45 : n > 85 ? 3 : n > 45 ? 2 : n > 15 ? 1 : 0;
+      return { pluie: froid ? 0 : p, neige: froid ? p : 0, grele: 0, vent: v, rafales: (d.wind_speed_of_gust || d.wind_speed * 1.5) * 3.6, dir: d.wind_from_direction || 240, nuages: n, nuagesHauts: d.cloud_area_fraction_high || 0, nuagesBas: Math.max(d.cloud_area_fraction_low || 0, (d.cloud_area_fraction_medium || 0) * 0.9), visibilite: d.fog_area_fraction > 50 ? 500 : 22000, orage: ORAGE_CODE[code] || 0, temp: d.air_temperature, humidite: d.relative_humidity || 60, cape: 0, code };
+    };
+    const l = j.properties.timeseries.map((x) => ({ t: Date.parse(x.time) / 1000, etat: conv(x) }));
+    return { actuel: l[0].etat, releve: l[0].t, heures: l.slice(0, 60), sources: ['MET Norway'] };
   }
 
   const cacheReel = {
     async charger(lat, lon) {
       const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) +
         '&current=' + VARS + '&hourly=' + VARS + '&forecast_days=3&timezone=auto&timeformat=unixtime';
-      const j = await chargerJSON(url);
-      const heures = (j.current.interval || 900) / 3600;
-      return {
- actuel: convertir(j.current, null, heures),
-        releve: j.current.time,
-        decalage: j.utc_offset_seconds || 0,
- heures: j.hourly.time.map((t, i) => ({ t, etat: convertir(j.hourly, i, 1) }))
-      };
+      let j, accord = null;
+      try { [j, accord] = await Promise.all([chargerJSON(url), consensus(lat, lon).catch(() => null)]); } catch (e) { return secours(lat, lon); }
+      const r = { actuel: convertir(j.current, null, (j.current.interval || 900) / 3600), releve: j.current.time, heures: j.hourly.time.map((t, i) => ({ t, etat: convertir(j.hourly, i, 1) })), sources: ['Open-Meteo'] };
+      if (accord && accord.nombre > 1) {
+        r.sources[0] = `Open-Meteo (${accord.nombre} modèles)`; r.nombreModeles = accord.nombre;
+ const meler = (e, l, k) => { if (!l) return; const f = (c, v) => { if (v !== null) e[c] = lerp(e[c], v, k); }; f('temp', l.temperature_2m); f('vent', l.wind_speed_10m); f('rafales', l.wind_gusts_10m); if (e.nuagesBas === null) f('nuages', l.cloud_cover); e.rafales = Math.max(e.rafales, e.vent); };
+ // maintenant : la mesure la plus fine domine ; plus tard : l'accord des modèles compte autant
+ meler(r.actuel, accord.lignes.find((l) => l.t >= j.current.time - 1800), 0.3);
+        r.heures.forEach((h, i) => meler(h.etat, accord.lignes[i], 0.5));
+      }
+      return r;
     }
   };
 
   async function chercherVille(nom) {
-    const j = await chargerJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=fr&name=' + encodeURIComponent(nom));
+    const j = await chargerJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=' + O.langue.code + '&name=' + encodeURIComponent(nom));
     return (j.results || []).map((r) => ({
       nom: r.name,
       detail: [r.admin1, r.country].filter(Boolean).join(', '),
@@ -195,7 +227,7 @@
  this.erreur = null;
       } catch (e) {
  if (n !== this.demande) return;
- this.erreur = 'Météo réelle indisponible (' + e.message + ')';
+ this.erreur = e.message;
       }
     }
 
@@ -210,12 +242,12 @@
 
     viser() {
       if (this.mode === 'manuelle') {
-        this.libelle = 'Réglage manuel';
+        this.libelle = O.t('Réglage manuel');
         return Object.assign({}, this.manuel, { rafales: Math.max(this.manuel.vent, this.manuel.rafales) });
       }
       if (this.mode === 'dynamique') {
  const e = this.scenario[this.etape];
-        this.libelle = e.nom;
+        this.libelle = O.t(e.nom);
         const c = Object.assign({}, BASE, { dir: 235 + 40 * (bruit2(this.temps / 240, 3) - 0.5) }, e.v);
         // petites variations pour que deux orages ne se ressemblent jamais
         const k = 0.65 + 0.7 * bruit2(this.temps / 25, 11);
@@ -224,10 +256,16 @@
         return c;
       }
       if (!this.reel) {
- this.libelle = this.erreur || 'Chargement de la météo…';
+ this.libelle = this.erreur ? O.t('Météo réelle indisponible ({e})', { e: this.erreur }) : O.t('Chargement de la météo…');
         return Object.assign({}, BASE);
       }
       let e = this.reel.actuel;
+      // le radar a le dernier mot sur la pluie qui tombe en ce moment
+      if (this.echeance === 0 && this.radar && this.radar.pluie !== null && e.temp > 1.5) {
+ const p = this.radar.pluie;
+ e = Object.assign({}, e, { pluie: p < 0.08 ? e.pluie * 0.25 : lerp(e.pluie, p, 0.75) });
+ if (p > 0.3 && e.code < 51) { e.code = p > 7 ? 82 : p > 2.5 ? 81 : 80; e.nuages = Math.max(e.nuages, 75); }
+      }
       if (this.echeance > 0) {
  const t = Date.now() / 1000 + this.echeance * 3600;
         const h = this.reel.heures;
@@ -235,9 +273,10 @@
  const i = h.findIndex((x) => x.t >= t);
  e = (i >= 0 ? h[i] : h[h.length - 1]).etat;
       }
-      this.libelle = LIBELLES[e.code] || 'Conditions variables';
-      if (e.neige > 0.3 && e.vent > 50 && e.visibilite < 1000) this.libelle = 'Blizzard';
-      else if (e.vent > 117) this.libelle = 'Vents d\'ouragan';
+      this.libelle = O.t(LIBELLES[e.code] || 'Conditions variables');
+      if (e.neige > 0.3 && e.vent > 50 && e.visibilite < 1000) this.libelle = O.t('Blizzard');
+      else if (e.vent > 117) this.libelle = O.t('Vents d\'ouragan');
+      if (e.nuagesBas !== null && e.nuagesBas !== undefined) e = Object.assign({}, e, { nuages: Math.max(e.nuagesBas, e.pluie > 0.1 || e.neige > 0.05 ? 88 : 0) });
       if (this.echeance > 0) return e;
       return Object.assign({}, e, { tornade: this.tornadeReelle ? 0.6 : 0, oeil: this.cyclone && this.cyclone.d < 18 && e.vent < 60 ? 1 : 0 });
     }

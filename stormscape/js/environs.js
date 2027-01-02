@@ -8,7 +8,14 @@
   O.cyclones = [];
 
   class Environs {
-    constructor(terrain) { this.terrain = terrain; this.sites = []; this.etat = ''; this.texte = ''; }
+    constructor(terrain) { this.terrain = terrain; this.sites = []; this.etat = ''; this.al = null; }
+
+    get texte() {
+      const r = this.al; if (!r) return '';
+      return [r.tornade && O.t('Alerte tornade officielle en cours ici'), r.cyclone && O.t('Cyclone {n} à {d} km', { n: r.cyclone.nom, d: Math.round(r.cyclone.d) })].filter(Boolean).join('. ');
+    }
+
+    decaler(dx, dz) { for (const s of this.sites) { s.x -= dx; s.z -= dz; s.d = Math.hypot(s.x, s.z); } }
 
     async charger(proj, annule) {
       this.sites = [];
@@ -66,7 +73,7 @@
         }
       };
       await Promise.all([nws().catch(() => {}), gdacs().catch(() => {})]);
-      this.texte = [r.tornade && 'Alerte tornade officielle en cours ici', r.cyclone && `Cyclone ${r.cyclone.nom} à ${Math.round(r.cyclone.d)} km`].filter(Boolean).join('. ');
+      this.al = r;
       return r;
     }
   }

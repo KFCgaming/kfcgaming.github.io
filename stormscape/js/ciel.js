@@ -30,7 +30,7 @@
 
   // Bruit 3D qui se répète sans couture
   function texture3D(n) {
-    const r = hasard(1234), d = new Uint8Array(n * n * n), val = new Float32Array(n * n * n);
+    const r = hasard(1234), val = new Float32Array(n * n * n);
     let a = 0.5, somme = 0;
     for (let f = 4; f <= 32; f *= 2) {
       const g = new Float32Array(f * f * f).map(() => r());
@@ -48,9 +48,24 @@
       somme += a;
       a *= 0.5;
     }
-    for (let i = 0; i < val.length; i++) d[i] = clamp((val[i] / somme - 0.2) / 0.6, 0, 1) * 255;
-    const t = new T.Data3DTexture(d, n, n, n);
-    t.format = T.RedFormat;
+    // seconde voie : boules serrées (bruit cellulaire), pour les contours en chou-fleur
+    const cel = new Float32Array(n * n * n);
+    for (const [f, a] of [[7, 0.55], [14, 0.3], [25, 0.15]]) {
+      const P = Array.from({ length: f * f * f }, () => [r(), r(), r()]), k = f / n;
+      for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+ const X = x * k, Y = y * k, Z = z * k, i = Math.floor(X), j = Math.floor(Y), l = Math.floor(Z);
+ let m = 9;
+        for (let c = -1; c <= 1; c++) for (let b = -1; b <= 1; b++) for (let q = -1; q <= 1; q++) {
+          const p = P[(((l + c + f) % f) * f + ((j + b + f) % f)) * f + ((i + q + f) % f)], dx = i + q + p[0] - X, dy = j + b + p[1] - Y, dz = l + c + p[2] - Z, e = dx * dx + dy * dy + dz * dz;
+   if (e < m) m = e;
+        }
+        cel[(z * n + y) * n + x] += a * (1 - Math.min(1, Math.sqrt(m)));
+      }
+    }
+    const D = new Uint8Array(n * n * n * 2);
+    for (let i = 0; i < val.length; i++) { D[i * 2] = clamp((val[i] / somme - 0.2) / 0.6, 0, 1) * 255; D[i * 2 + 1] = clamp((cel[i] - 0.5) * 1.55 + 0.5, 0, 1) * 255; }
+    const t = new T.Data3DTexture(D, n, n, n);
+    t.format = T.RGFormat;
     t.type = T.UnsignedByteType;
     t.minFilter = t.magFilter = T.LinearFilter;
     t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping;
@@ -80,7 +95,7 @@
  uEtoiles: { value: 0 },
         uDefile: { value: new T.Vector2() },
         uPas: { value: 36 },
-        uOeil: { value: 0 }, uMur: { value: new T.Vector4(0, 0, 0, 0) }, uArc: { value: 0 },
+        uOeil: { value: 0 }, uMur: { value: new T.Vector4(0, 0, 0, 0) }, uArc: { value: 0 }, uCirrus: { value: 0 }, uRideau: { value: 0 },
         tCiel: { value: this.cible.texture },
         uTaille: { value: new T.Vector2(1, 1) },
         uBrume: U.uBrume, uSoleil: U.uSoleil, uCouleurSoleil: U.uCouleurSoleil, uFlash: U.uFlash, uCFlash: U.uCFlash, uDensite: U.uDensite
@@ -186,6 +201,11 @@
       u.uEtoiles.value = nuit * (1 - 0.6 * urbain);
       u.uCouv.value = couv;
       u.uSombre.value = sombre;
+      const haut = e.nuagesHauts == null ? 0.55 * smooth(0.1, 0.6, couv) + 0.15 : e.nuagesHauts / 100;
+      u.uCirrus.value = lerp(u.uCirrus.value, haut, 1 - Math.exp(-dt / 3));
+      u.uRideau.value = lerp(u.uRideau.value, clamp(Math.pow(Math.max(e.pluie, e.neige * 3, e.orage * 9) / 22, 0.5), 0, 1.3) * smooth(0.3, 0.7, couv), 1 - Math.exp(-dt / 3));
+      // les sommets qui dépassent la base des nuages disparaissent dedans
+      U.uPlafond.value = smooth(0.55, 0.95, couv);
       const a = (e.dir + 180) * O.util.RAD, v = (e.vent / 3.6) * 1.7 + 2;
       u.uDefile.value.x += Math.sin(a) * v * dt;
       u.uDefile.value.y -= Math.cos(a) * v * dt;

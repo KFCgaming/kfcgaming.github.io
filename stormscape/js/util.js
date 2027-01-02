@@ -74,6 +74,10 @@
       if (dx < -0.5) dx += 1;
       return { x: dx * this.echelle, z: (Projection.fy(lat) - this.cy) * this.echelle };
     }
+    versGeo(x, z) {
+      const X = this.cx + x / this.echelle, Y = this.cy + z / this.echelle;
+      return { lat: (Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) / RAD), lon: ((X * 360 - 180 + 540) % 360) - 180 };
+    }
     // Carré de n × n tuiles centré au mieux sur le lieu
     grille(zoom, n) {
       const t = Math.pow(2, zoom);
@@ -87,6 +91,11 @@
         minZ: (y0 / t - this.cy) * this.echelle
       };
     }
+  }
+
+  function croise(a, b, c, d) {
+    const k = (p, q, r) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);
+    return k(a, b, c) * k(a, b, d) < 0 && k(c, d, a) * k(c, d, b) < 0;
   }
 
   function jourJulien(date) { return date.getTime() / 86400000 + 2440587.5; }
@@ -147,8 +156,16 @@
     }
   }
 
+  // Rend la main au navigateur pour qu'il affiche une image entre deux calculs
+  const pause = () => new Promise((r) => setTimeout(r, 14));
+
+  // Un exemplaire de chaque matériau reste en mémoire : sinon son programme serait recompilé à chaque lieu
+  const gardes = new Map();
+  const jeter = (m) => { const k = m.fragmentShader + m.vertexShader; if (!gardes.has(k)) gardes.set(k, m); if (gardes.get(k) !== m) m.dispose(); };
+
   O.util = {
+    pause, jeter,
     RAD, clamp, lerp, smooth, hasard, hash2, bruit2, fbm,
-    Projection, astres, chargerImage, chargerJSON
+    Projection, croise, astres, chargerImage, chargerJSON
   };
 })();
