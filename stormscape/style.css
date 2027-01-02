@@ -1,0 +1,87 @@
+:root { --fond: rgba(16, 20, 24, .86); --trait: rgba(255, 255, 255, .16); --texte: #eef1f2; --doux: #aeb7bc; --actif: #f2c14e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e11; color: var(--texte); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+#vue { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#vue:active { cursor: grabbing; }
+button, input, select { font: inherit; color: inherit; }
+button, select, input[type=search] { min-height: 40px; padding: 6px 13px; background: rgba(255, 255, 255, .08); border: 1px solid var(--trait); border-radius: 6px; }
+button { cursor: pointer; }
+button:hover { background: rgba(255, 255, 255, .17); }
+button[aria-pressed=true] { background: var(--actif); border-color: var(--actif); color: #1b1606; }
+:focus-visible { outline: 2px solid var(--actif); outline-offset: 2px; }
+select option { background: #1b2126; }
+
+#accueil { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 16px; padding: 8vmin; background: linear-gradient(transparent 20%, rgba(8, 10, 13, .88)); }
+#accueil h1 { margin: 0; font-size: clamp(34px, 6vw, 68px); line-height: 1.05; font-weight: 600; }
+#accueil p { margin: 0; max-width: 54ch; font-size: 17px; }
+#entrer { background: var(--actif); border-color: var(--actif); color: #1b1606; font-weight: 600; padding: 12px 22px; }
+
+#etat { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 20px; max-width: min(430px, 64vw); text-shadow: 0 1px 5px #000, 0 0 2px #000; pointer-events: none; }
+#etat h2 { display: inline; margin: 0 8px 0 0; font-size: 25px; font-weight: 600; }
+#etat p { margin: 3px 0 0; }
+#temps { font-size: 17px; }
+#mesures { font-variant-numeric: tabular-nums; }
+#foudre, #journal, #detail { font-size: 13px; }
+
+#etape, #avis { position: fixed; left: 50%; transform: translateX(-50%); z-index: 6; margin: 0; padding: 9px 16px; max-width: 90vw; background: var(--fond); border: 1px solid var(--trait); border-radius: 6px; }
+#etape { bottom: 84px; }
+#avis { top: 18px; }
+
+#vues { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 20px; display: flex; gap: 4px; padding: 5px; max-width: calc(100vw - 40px); overflow-x: auto; background: var(--fond); border-radius: 9px; }
+#vues button { border-color: transparent; flex: none; }
+#reglages { position: fixed; top: max(18px, env(safe-area-inset-top)); right: 20px; z-index: 4; background: var(--fond); }
+
+#panneau { position: fixed; top: 0; right: 0; bottom: 0; z-index: 3; width: min(340px, 100vw); padding: 74px 20px 24px; overflow-y: auto; background: var(--fond); visibility: hidden; transform: translateX(100%); transition: transform .22s ease-out, visibility .22s; }
+.ouvert #panneau { transform: none; visibility: visible; }
+#panneau h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 600; }
+.ligne { display: flex; gap: 8px; margin-top: 8px; }
+.ligne > * { flex: 1; min-width: 0; }
+#recherche button { flex: none; }
+#resultats button { display: block; width: 100%; margin-top: 4px; text-align: left; }
+#resultats small { display: block; color: var(--doux); }
+.groupe { display: flex; gap: 4px; }
+.groupe button { flex: 1; padding: 6px 4px; }
+.curseur { display: grid; grid-template-columns: 1fr auto; margin-top: 10px; }
+.curseur output { color: var(--doux); font-variant-numeric: tabular-nums; }
+.curseur input { grid-column: 1 / -1; width: 100%; height: 26px; margin: 0; accent-color: var(--actif); }
+.choix { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.choix input { width: 20px; height: 20px; accent-color: var(--actif); }
+#ambiances { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+#declencher { width: 100%; margin-top: 12px; }
+.aide { margin: 16px 0 0; font-size: 13px; color: var(--doux); }
+
+#ouvrirCarte { width: 100%; margin-top: 8px; }
+#carte { position: fixed; inset: 0; z-index: 10; background: #1b1d1f; }
+#fondCarte { position: absolute; inset: 0; background: #1b1d1f; font: inherit; cursor: crosshair; }
+#outilsCarte { position: absolute; top: 18px; left: 18px; z-index: 2; width: min(285px, calc(100vw - 130px)); padding: 12px 14px; background: var(--fond); border-radius: 9px; }
+#outilsCarte form { display: flex; gap: 6px; margin-bottom: 6px; }
+#outilsCarte form input { flex: 1; min-width: 0; }
+#outilsCarte label { display: flex; align-items: center; gap: 9px; min-height: 34px; }
+#outilsCarte label input { width: 18px; height: 18px; margin: 0; accent-color: var(--actif); }
+#outilsCarte small { color: var(--doux); }
+#infoCarte { margin: 0; font-size: 13px; }
+.legende { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--doux); }
+.legende i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #88ddee, #0099cc, #005588, #ffee00, #ff4400, #c10000); }
+#fermerCarte { position: absolute; top: 18px; right: 18px; z-index: 2; background: var(--fond); }
+#temporel { position: absolute; left: 50%; bottom: 26px; z-index: 2; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(430px, calc(100vw - 120px)); padding: 7px 14px 7px 7px; background: var(--fond); border-radius: 9px; }
+#temporel input { flex: 1; min-width: 0; accent-color: var(--actif); }
+#temporel output { font-variant-numeric: tabular-nums; }
+.releve { display: flex; flex-direction: column; align-items: center; color: #fff; line-height: 1.2; text-shadow: 0 0 3px #000, 0 1px 4px #000; }
+.releve b { font-size: 16px; font-weight: 600; }
+.releve span { display: flex; align-items: center; gap: 3px; font-size: 12px; }
+.releve svg { width: 11px; height: 11px; fill: #fff; filter: drop-shadow(0 0 2px #000); }
+#carte .leaflet-popup-content-wrapper, #carte .leaflet-popup-tip { background: #1b2126; color: var(--texte); border-radius: 8px; }
+#carte .leaflet-popup-content { font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+#carte .leaflet-bar a { background: #1b2126; color: var(--texte); border-color: #3a4248; }
+#carte .leaflet-control-attribution { background: var(--fond); color: var(--doux); }
+#carte .leaflet-control-attribution a { color: inherit; }
+.apercu strong { font-size: 17px; }
+.apercu small { display: block; color: var(--doux); }
+.apercu p { margin: 8px 0 !important; }
+.apercu button { width: 100%; background: var(--actif); border-color: var(--actif); color: #1b1606; font-weight: 600; }
+
+.nu #etat, .nu #vues, .nu #reglages, .nu #panneau { display: none; }
+body:has(#accueil:not([hidden])) :is(#etat, #vues, #reglages) { display: none; }
+@media (max-width: 700px) { #vues { left: 10px; right: 10px; max-width: none; } #vues button { padding: 6px 10px; flex: 1 0 auto; } #mesures { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { #panneau { transition: none; } }

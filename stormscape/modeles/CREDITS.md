@@ -1,0 +1,42 @@
+# Modèles et matériaux
+
+Source : Poly Haven (https://polyhaven.com), licence CC0.
+
+- https://polyhaven.com/a/covered_car
+- https://polyhaven.com/a/street_lamp_01
+- https://polyhaven.com/a/street_lamp_02
+- https://polyhaven.com/a/painted_wooden_bench
+- https://polyhaven.com/a/metal_trash_can
+- https://polyhaven.com/a/trashbag
+- https://polyhaven.com/a/planter_box_01
+- https://polyhaven.com/a/stone_fire_pit
+- https://polyhaven.com/a/tree_stump_01
+- https://polyhaven.com/a/rock_07
+- https://polyhaven.com/a/rock_09
+- https://polyhaven.com/a/fern_02
+- https://polyhaven.com/a/shrub_03
+- https://polyhaven.com/a/shrub_sorrel_01
+- https://polyhaven.com/a/weed_plant_02
+- https://polyhaven.com/a/dry_branches_medium_01
+- https://polyhaven.com/a/wooden_lantern_01
+- https://polyhaven.com/a/vintage_oil_lamp
+- https://polyhaven.com/a/wooden_picnic_table
+- https://polyhaven.com/a/ArmChair_01
+- https://polyhaven.com/a/side_table_01
+- https://polyhaven.com/a/potted_plant_04
+- https://polyhaven.com/a/modern_ceiling_lamp_01
+- https://polyhaven.com/a/wooden_bookshelf_worn
+- https://polyhaven.com/a/planter_pot_clay
+- https://polyhaven.com/a/asphalt_02
+- https://polyhaven.com/a/concrete_pavement
+- https://polyhaven.com/a/plastered_wall_04
+- https://polyhaven.com/a/brick_wall_10
+- https://polyhaven.com/a/clay_roof_tiles_02
+- https://polyhaven.com/a/leafy_grass
+- https://polyhaven.com/a/forrest_ground_01
+- https://polyhaven.com/a/bark_brown_02
+- https://polyhaven.com/a/pine_bark
+- https://polyhaven.com/a/fabric_leather_01
+- https://polyhaven.com/a/wood_floor_worn
+- https://polyhaven.com/a/white_plaster_02
+- https://polyhaven.com/a/denim_fabric
